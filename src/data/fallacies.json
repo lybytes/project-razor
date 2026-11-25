@@ -88,6 +88,7 @@
     "hook": "So you want stricter gun laws? So you basically want to leave every family defenceless.",
     "oneLiner": "Misrepresenting someone's argument to make it easier to attack.",
     "deepDive": "A **straw man** is when someone twists your argument into something more extreme, then attacks that instead. A scarecrow is much easier to knock over than a real person, which is where the name comes from.\n\nYou'll spot it when your point comes back to you bigger and bolder than you said it, often after a \"so you're saying...\" or \"basically you want...\". Notice they never quote what you actually said.\n\nThe fix is simple: don't defend a position you never held. Say what you actually meant and ask them to deal with that.",
+    "exception": "Not every restatement is a straw man. Checking what someone means before you argue with it is the opposite: \"Do you mean changing police training, or cutting police budgets?\" is a fair question.\n\nIt only becomes a straw man when the new version is more extreme than what they said, and you argue against that instead.",
     "howToSpot": [
       "Your position gets restated in a more extreme or absolute form than you meant",
       "Phrases like 'so you're saying...', 'basically you want...', 'you just hate...' precede the distortion",
@@ -243,6 +244,7 @@
     "hook": "You're worried about the missed deadline? Do you know how stressful my week has been?",
     "oneLiner": "Introducing an irrelevant topic to divert attention from the real issue.",
     "deepDive": "A **red herring** is when someone changes the subject to something that only sounds related, so the original question quietly gets dropped.\n\nThe new topic is usually juicier than the original, often more dramatic or more sympathetic. It still feels like a reply, which is why it works. Unlike a **straw man**, it doesn't twist your point. It just walks away from it.\n\nYou'll spot it when you reach the end of the reply and realise your question never got answered.",
+    "exception": "Bringing up something new isn't always a red herring. If the new point actually bears on the question, it's part of the answer.\n\nSay someone asks why the report was late, and you say the data it needed only arrived yesterday. That's a reason, not a distraction. The test: if your reply were true, would it answer the question that was asked?",
     "howToSpot": [
       "The reply changes the subject to something that only feels related",
       "The new topic is often more emotional or dramatic than the original question",
