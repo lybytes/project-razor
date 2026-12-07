@@ -88,6 +88,7 @@
     "hook": "So you want stricter gun laws? So you basically want to leave every family defenceless.",
     "oneLiner": "Misrepresenting someone's argument to make it easier to attack.",
     "deepDive": "A **straw man** is when someone twists your argument into something more extreme, then attacks that instead. A scarecrow is much easier to knock over than a real person, which is where the name comes from.\n\nYou'll spot it when your point comes back to you bigger and bolder than you said it, often after a \"so you're saying...\" or \"basically you want...\". Notice they never quote what you actually said.\n\nThe fix is simple: don't defend a position you never held. Say what you actually meant and ask them to deal with that.",
+    "exception": "Not every restatement is a straw man. Checking what someone means before you argue with it is the opposite: \"Do you mean changing police training, or cutting police budgets?\" is a fair question.\n\nIt only becomes a straw man when the new version is more extreme than what they said, and you argue against that instead.",
     "howToSpot": [
       "Your position gets restated in a more extreme or absolute form than you meant",
       "Phrases like 'so you're saying...', 'basically you want...', 'you just hate...' precede the distortion",
@@ -243,6 +244,7 @@
     "hook": "You're worried about the missed deadline? Do you know how stressful my week has been?",
     "oneLiner": "Introducing an irrelevant topic to divert attention from the real issue.",
     "deepDive": "A **red herring** is when someone changes the subject to something that only sounds related, so the original question quietly gets dropped.\n\nThe new topic is usually juicier than the original, often more dramatic or more sympathetic. It still feels like a reply, which is why it works. Unlike a **straw man**, it doesn't twist your point. It just walks away from it.\n\nYou'll spot it when you reach the end of the reply and realise your question never got answered.",
+    "exception": "Bringing up something new isn't always a red herring. If the new point actually bears on the question, it's part of the answer.\n\nSay someone asks why the report was late, and you say the data it needed only arrived yesterday. That's a reason, not a distraction. The test: if your reply were true, would it answer the question that was asked?",
     "howToSpot": [
       "The reply changes the subject to something that only feels related",
       "The new topic is often more emotional or dramatic than the original question",
@@ -309,17 +311,18 @@
     ]
   },
   {
-    "name": "False Dichotomy",
+    "name": "False Dilemma",
     "slug": "false-dichotomy",
     "category": "Logical Fallacy",
     "aka": [
-      "False Dilemma",
+      "False Dichotomy",
       "Either/Or Fallacy",
       "Black-and-White Thinking"
     ],
     "hook": "Either we cut the entire arts budget, or the whole city goes bankrupt. Pick one.",
     "oneLiner": "Presenting only two options when more actually exist.",
-    "deepDive": "A **false dichotomy** (or **false dilemma**) is when someone gives you only two options when there are actually more. Usually one is awful and the other is the one they want, so their choice looks like the only sensible one.\n\nYou'll spot it in \"either X or Y\" framing that treats those two as the only choices going. All the middle ground and the third options just vanish.\n\nThe quickest way out: name one option they left off. Once there's a third choice, the trap falls apart.",
+    "deepDive": "A **false dilemma** (also called a false dichotomy) is when someone gives you only two options when there are actually more. Usually one is awful and the other is the one they want, so their choice looks like the only sensible one.\n\nYou'll spot it in \"either X or Y\" framing that treats those two as the only choices going. All the middle ground and the third options just vanish.\n\nThe quickest way out: name one option they left off. Once there's a third choice, the trap falls apart.",
+    "exception": "Sometimes there really are only two options. If you've got two weddings on the same Saturday at opposite ends of the country, it really is one or the other.\n\nThe test is whether the other options have actually been ruled out, or just left out. If someone can tell you why the middle ground won't work, it's a real choice, not a trick.",
     "howToSpot": [
       "Only two options are offered, framed as exhaustive ('either X or Y')",
       "One option is obviously bad, making the other look inevitable",
@@ -365,7 +368,8 @@
     ],
     "hook": "If we let students redo one exam, next they'll expect to redo everything, and soon grades will mean nothing.",
     "oneLiner": "Claiming one small step will inevitably lead to an extreme outcome, without justifying the chain.",
-    "deepDive": "A **slippery slope** is when someone claims one small step will inevitably lead to disaster, without showing why each step has to lead to the next.\n\nYou'll spot it in a chain of \"and then... and then...\" where every link is just assumed. The scary ending does all the persuading.\n\nNot every chain of consequences is a fallacy, though. If someone can actually show that each step forces the next, that's a real argument. The fallacy is skipping that part.",
+    "deepDive": "A **slippery slope** is when someone claims one small step will inevitably lead to disaster, without showing why each step has to lead to the next.\n\nYou'll spot it in a chain of \"and then... and then...\" where every link is just assumed. The scary ending does all the persuading.",
+    "exception": "Not every chain of consequences is a fallacy. If someone can show why each step leads to the next, it's a real argument.\n\nSay the council cuts its gritting budget, and its own plan says that means no gritting before 7am. Saying \"the early buses will be cancelled on icy mornings\" isn't a slippery slope. Every link is spelled out.\n\nThe fallacy is skipping that part: jumping from the first step straight to the disaster and hoping nobody asks how.",
     "howToSpot": [
       "A modest proposal is said to lead 'inevitably' to an extreme result",
       "The chain of steps is asserted but never actually justified",

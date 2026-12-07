@@ -131,7 +131,7 @@ const Index = () => {
               {...heroReveal}
               transition={{ ...heroReveal.transition, delay: 0.16 }}
             >
-              From straw men to ad hominem attacks, flawed arguments are everywhere. Unfortunately, most people don&apos;t recognise them when they appear. Don&apos;t be one of them.
+              From straw men to ad hominem attacks, fallacies are everywhere. Most people don&apos;t recognise any. Don&apos;t be one of them.
             </motion.p>
 
             <motion.p
@@ -139,7 +139,7 @@ const Index = () => {
               {...heroReveal}
               transition={{ ...heroReveal.transition, delay: 0.2 }}
             >
-              Razor is training for intellectual self-defence, so you never fall for the same trick twice.
+              Razor is training for intellectual self-defence, so you never fall for flawed arguments.
             </motion.p>
 
             <motion.div
