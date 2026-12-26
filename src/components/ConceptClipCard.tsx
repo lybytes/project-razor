@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { ExternalLink, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ExternalLink, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ConceptClip } from "@/data/concepts";
+import { loadYouTubeApi, YT_ENDED } from "@/lib/youtubeApi";
 
 const embedUrl = (clip: ConceptClip) => {
   const params = new URLSearchParams({
@@ -11,6 +12,8 @@ const embedUrl = (clip: ConceptClip) => {
     cc_load_policy: "1",
     playsinline: "1",
     rel: "0",
+    enablejsapi: "1",
+    origin: window.location.origin,
   });
   return `https://www.youtube-nocookie.com/embed/${clip.youtubeId}?${params}`;
 };
@@ -18,9 +21,59 @@ const embedUrl = (clip: ConceptClip) => {
 /* A short real-world clip on a Learn card. Nothing is requested from YouTube
    (not even a thumbnail) until the learner presses play, and the card can
    always be skipped. YouTube requires the player to be at least 200px tall
-   with nothing drawn over it, hence min-h and no overlay once it's loaded. */
+   with nothing drawn over it, hence min-h and no overlay once it's loaded.
+   When the clip ends, or someone skips past it, the player is removed so the
+   lesson doesn't turn into the full video. If the player API can't load, the
+   embed's own `end` still stops playback. */
 export const ConceptClipCard = ({ clip }: { clip: ConceptClip }) => {
-  const [playing, setPlaying] = useState(false);
+  const [status, setStatus] = useState<"idle" | "playing" | "ended">("idle");
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const replayRef = useRef<HTMLButtonElement>(null);
+  const hadFocus = useRef(false);
+
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (status !== "playing" || !iframe) return;
+    let active = true;
+    let timer: number | undefined;
+
+    const finish = () => {
+      if (!active) return;
+      active = false;
+      window.clearInterval(timer);
+      hadFocus.current = document.activeElement === iframe;
+      setStatus("ended");
+    };
+
+    loadYouTubeApi()
+      .then(YT => {
+        if (!active) return;
+        new YT.Player(iframe, {
+          events: {
+            onReady: ({ target }) => {
+              if (!active) return;
+              timer = window.setInterval(() => {
+                if (target.getCurrentTime() >= clip.end) finish();
+              }, 250);
+            },
+            onStateChange: ({ data }) => {
+              if (data === YT_ENDED) finish();
+            },
+          },
+        });
+      })
+      .catch(() => { /* the embed's own end time still applies */ });
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [status, clip.end]);
+
+  // Keyboard users were inside the player that just went away.
+  useEffect(() => {
+    if (status === "ended" && hadFocus.current) replayRef.current?.focus();
+  }, [status]);
 
   return (
     <div className="flex-1">
@@ -28,8 +81,9 @@ export const ConceptClipCard = ({ clip }: { clip: ConceptClip }) => {
       <p className="text-base sm:text-lg text-foreground/85 leading-relaxed mb-4">{clip.setup}</p>
 
       <div className="w-full aspect-video min-h-[200px] rounded-lg overflow-hidden bg-muted/40">
-        {playing ? (
+        {status === "playing" ? (
           <iframe
+            ref={iframeRef}
             src={embedUrl(clip)}
             title={`Clip from ${clip.title}`}
             className="w-full h-full border-0"
@@ -38,9 +92,16 @@ export const ConceptClipCard = ({ clip }: { clip: ConceptClip }) => {
             // YouTube refuses to play embeds that don't identify the site.
             referrerPolicy="strict-origin-when-cross-origin"
           />
+        ) : status === "ended" ? (
+          <div className="w-full h-full flex flex-col items-center justify-center text-center gap-3 p-4">
+            <p className="text-base text-foreground/85">That&apos;s the clip.</p>
+            <Button ref={replayRef} variant="outline" size="lg" onClick={() => setStatus("playing")}>
+              <RotateCcw className="w-4 h-4 mr-2" /> Watch again
+            </Button>
+          </div>
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center text-center gap-3 p-4">
-            <Button size="lg" onClick={() => setPlaying(true)}>
+            <Button size="lg" onClick={() => setStatus("playing")}>
               <Play className="w-4 h-4 mr-2" /> Play clip ({clip.end - clip.start} seconds)
             </Button>
             <p className="text-sm text-muted-foreground max-w-xs">
