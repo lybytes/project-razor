@@ -6,6 +6,7 @@ import { useCourseProgress } from "@/contexts/CourseProgressContext";
 import { getLessonData, getLessonConcepts, getNextLessonId, getModuleIdFromLesson, getGauntletQuestions, modules, FREE_LESSON_ID, LESSON_MINUTES_ESTIMATE, type DrillQuestion, type WarzonePost } from "@/data/courseData";
 import { Button } from "@/components/ui/button";
 import { ConceptExampleCard } from "@/components/ConceptExampleCard";
+import { ConceptClipCard } from "@/components/ConceptClipCard";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { Check, ChevronRight, ChevronLeft, BookOpen, Target, Swords, BarChart3, Trophy, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
@@ -109,7 +110,11 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
   // A concept with an exception ends on a "But!" card, after Ways to Respond,
   // so the fair cases come only once the learner has the normal pattern.
   const learnCards = concepts.flatMap((concept, conceptIndex) => [
-    ...LEARN_CARD_KINDS.map(kind => ({ conceptIndex, kind })),
+    ...LEARN_CARD_KINDS.flatMap(kind => [
+      { conceptIndex, kind },
+      // A real-life clip, where we have one, comes once they know what to look for.
+      ...(kind === "spot" && concept.clip ? [{ conceptIndex, kind: "clip" as const }] : []),
+    ]),
     ...(concept.exception ? [{ conceptIndex, kind: "exception" as const }] : []),
   ]);
   const isTransitionCard = learnCardIndex >= learnCards.length;
@@ -326,6 +331,10 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
                         ))}
                       </div>
                     </div>
+                  )}
+
+                  {currentCardKind === "clip" && currentConcept.clip && (
+                    <ConceptClipCard clip={currentConcept.clip} />
                   )}
 
                   {currentCardKind === "exception" && currentConcept.exception && (

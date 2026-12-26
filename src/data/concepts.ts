@@ -14,6 +14,20 @@ export interface ConceptExample {
   explanation: string;
 }
 
+/** A short clip of the tactic in the wild, embedded from the original upload. */
+export interface ConceptClip {
+  youtubeId: string;
+  /** Seconds from the start of the full video. */
+  start: number;
+  end: number;
+  title: string;
+  channel: string;
+  /** What's being discussed, shown before the clip. */
+  setup: string;
+  /** Names the move, not the person, and is fair about what else gets said. */
+  takeaway: string;
+}
+
 export interface ConceptRefutation {
   /** Older library entries have a short title; course entries are a single line in `text`. */
   title?: string;
@@ -33,6 +47,8 @@ export interface Concept {
   deepDive: string;
   howToSpot: string[];
   examples: ConceptExample[];
+  /** Optional; shown in the course after "How to spot it". */
+  clip?: ConceptClip;
   validUses?: string[];
   /** When the move is actually fair, with an example. Paragraphs split on blank lines.
       Shown as a "But!" card at the end of the concept in the course. */
