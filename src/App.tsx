@@ -8,6 +8,7 @@ import { CourseProgressProvider } from "@/contexts/CourseProgressContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AnalyticsConsentBanner } from "@/components/AnalyticsConsentBanner";
 import { initAnalyticsIfConsented } from "@/lib/analytics";
+import "./styles/razor.css";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Course from "./pages/Course";

@@ -8,9 +8,9 @@ interface BrowserFrameProps {
 }
 
 export const BrowserFrame = ({ url, label, className = "", children }: BrowserFrameProps) => (
-  <div className={`hm-frame ${className}`} role="group" aria-label={label}>
-    <div className="hm-chrome" aria-hidden="true">
-      <span className="hm-dots"><i /><i /><i /></span>
+  <div className={`rz-frame ${className}`} role="group" aria-label={label}>
+    <div className="rz-chrome" aria-hidden="true">
+      <span className="rz-dots"><i /><i /><i /></span>
       <span>{url}</span>
     </div>
     {children}

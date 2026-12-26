@@ -1,0 +1,159 @@
+/* Course screens: the map, lessons and the Gauntlet. Builds on styles/razor.css. */
+
+.cs { padding-bottom: 96px; }
+.cs-page { width: min(1184px, 100% - 48px); margin: 0 auto; }
+.cs h1 { font-size: 40px; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
+.cs h2 { font-size: 32px; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+.cs p, .cs li { text-wrap: pretty; }
+.cs-soft { color: var(--soft); }
+.cs-small { color: var(--soft); font-size: 14px; }
+
+@keyframes cs-in { from { opacity: 0; transform: translateY(8px); } }
+.cs-in { animation: cs-in .28s cubic-bezier(.2, .8, .2, 1); }
+
+/* ---- Lesson and Gauntlet panel ---- */
+.cs-app { display: grid; grid-template-columns: 232px minmax(0, 1fr); margin-top: 48px; scroll-margin-top: 16px; border: 1px solid #2b2c30; box-shadow: 0 40px 90px -20px #000; }
+.cs-app.is-solo { grid-template-columns: minmax(0, 1fr); max-width: 952px; margin-inline: auto; }
+.cs-app .rz-side li { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.cs-app .rz-side svg { width: 15px; height: 15px; color: #fff; }
+.cs-main { display: flex; flex-direction: column; min-height: 580px; padding: 36px 48px 40px; }
+.cs-screen { display: flex; flex: 1; flex-direction: column; }
+.cs-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: auto; padding-top: 36px; }
+.cs-foot > :last-child { margin-left: auto; }
+.cs-foot > div { display: flex; align-items: center; gap: 18px; }
+.cs-segments { display: flex; gap: 4px; margin-bottom: 32px; }
+.cs-segments i { flex: 1; height: 3px; background: var(--edge); }
+.cs-segments .is-done { background: var(--text); }
+.cs-segments .is-now { background: var(--red); }
+
+/* Reading */
+.cs-lede { max-width: 34em; margin-top: 16px; color: var(--text-2); font-size: 19px; line-height: 1.5; }
+.cs-prose { display: grid; gap: 18px; max-width: 37em; margin-top: 24px; color: var(--text-2); font-size: 18px; line-height: 1.6; }
+.cs-quote { max-width: 21em; font-size: 38px; line-height: 1.22; letter-spacing: -.025em; text-wrap: balance; }
+.cs-centre { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: flex-start; }
+.cs .cs-name { margin: 6px 0 10px; font-size: 68px; line-height: 1; letter-spacing: -.04em; }
+.cs-coming { display: grid; gap: 20px; margin-top: 32px; }
+.cs-coming dt { font-size: 22px; font-weight: 500; line-height: 1.3; letter-spacing: -.015em; }
+.cs-coming dd { max-width: 34em; margin-top: 2px; color: var(--text-2); font-size: 17px; }
+.cs-examples { max-width: 44em; margin-top: 28px; }
+.cs-replies { display: grid; gap: 28px; max-width: 40em; margin-top: 28px; counter-reset: reply; }
+.cs-replies li { display: grid; grid-template-columns: 28px 1fr; counter-increment: reply; }
+.cs-replies li::before { content: counter(reply); color: var(--soft); font-size: 18px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.cs-replies p { grid-column: 2; font-size: 18px; font-weight: 500; }
+.cs-replies blockquote { grid-column: 2; margin-top: 10px; padding: 16px 20px; background: var(--raised); color: var(--text-2); font-size: 17px; }
+
+/* Questions */
+.cs .rz-talk { font-size: 26px; }
+.cs .rz-talk dt { line-height: 33px; }
+.cs-scenario { max-width: 27em; font-size: 26px; line-height: 1.3; letter-spacing: -.018em; }
+.cs-source { margin-bottom: 14px; color: var(--soft); font-size: 14px; }
+.cs-context { max-width: 44em; color: var(--text-2); }
+.cs-context strong { color: #fff; font-weight: 600; }
+.cs-post { margin-top: 20px; padding: 22px 24px 24px; background: var(--raised); border: 1px solid #2b2c30; }
+.cs-by { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.cs-by i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; background: var(--inverse); color: var(--inverse-text); font-size: 14px; font-style: normal; font-weight: 600; }
+.cs-by span { color: var(--soft); font-weight: 400; }
+.cs-post > p:last-child { font-size: 20px; line-height: 1.4; letter-spacing: -.01em; }
+.cs-steps { display: flex; flex: 1; flex-direction: column; }
+.cs-step { scroll-margin-top: 16px; }
+.cs .rz-prompt { margin-top: 36px; }
+.cs .rz-prompt h3 { font-size: 20px; }
+.cs .rz-options[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
+.cs .rz-options[data-count="4"] { grid-template-columns: repeat(2, 1fr); }
+.cs .rz-option { flex-direction: column; align-items: flex-start; min-height: 84px; padding: 14px 16px; }
+.cs .rz-option small { min-height: 17px; }
+.cs .rz-option[aria-checked="true"]:not(:disabled) { background: #26272b; border-color: #fff; box-shadow: inset 4px 0 var(--red); }
+.cs-result { max-width: 44em; margin-top: 22px; color: var(--text-2); font-size: 17px; line-height: 1.55; }
+.cs-result strong { color: #fff; font-weight: 600; }
+.cs-counter { max-width: 44em; margin-top: 20px; padding: 16px 20px; background: var(--raised); color: var(--text-2); }
+.cs-counter strong { display: block; color: #fff; font-weight: 500; }
+
+/* Results */
+.cs-stats { display: flex; flex-wrap: wrap; gap: 20px 56px; margin: 32px 0 36px; }
+.cs-stats div { display: flex; flex-direction: column-reverse; }
+.cs-stats dt { color: var(--soft); font-size: 15px; }
+.cs-stats dd { font-size: 52px; font-weight: 500; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.cs-wall { margin-top: 36px; padding: 28px 30px 30px; background: var(--raised); border: 1px solid var(--edge); }
+.cs .cs-wall h3 { font-size: 24px; line-height: 1.25; letter-spacing: -.02em; }
+.cs-wall p { max-width: 36em; margin: 8px 0 22px; color: var(--text-2); }
+.cs-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.cs-list { margin-top: 8px; color: var(--text-2); font-size: 17px; }
+
+/* ---- Course map ---- */
+.cs-title { display: grid; grid-template-columns: 4fr 8fr; align-items: end; gap: 24px; padding: 88px 0 56px; }
+.cs .cs-title h1 { grid-column: 1 / -1; font-size: 74px; line-height: 1.02; letter-spacing: -.04em; }
+.cs-title p { grid-column: 1 / -1; color: var(--text-2); font-size: 19px; }
+.cs-start { position: relative; margin-bottom: 72px; padding: 26px 76px 28px 30px; background: var(--raised); border: 1px solid #2b2c30; color: var(--text-2); }
+.cs .cs-start h2 { margin-bottom: 8px; color: #fff; font-size: 22px; letter-spacing: -.015em; }
+.cs-start p { max-width: 44em; }
+.cs-start p + p { margin-top: 6px; }
+.cs-start p a { color: #fff; text-decoration: underline; text-decoration-color: #8b8c91; text-underline-offset: 4px; }
+.cs-start p a:hover { text-decoration-color: #fff; }
+.cs-start button { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; }
+.cs-start button:hover { background: #303136; }
+.cs-start svg { width: 18px; height: 18px; }
+.cs-module { display: grid; grid-template-columns: 4fr 8fr; gap: 24px; margin-bottom: 72px; }
+.cs-module-text p { max-width: 21em; }
+.cs-module-text h2 { margin: 2px 0 10px; }
+.cs-module-text p + p { margin-top: 14px; }
+.cs-rows { border: 1px solid #2b2c30; background: var(--alt); box-shadow: 0 24px 50px -16px #000; }
+.cs-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 96px; padding: 18px 24px 18px 20px; border-left: 4px solid transparent; }
+.cs-row + .cs-row { box-shadow: 0 -1px var(--hairline); }
+.cs-row > span:first-child { color: var(--soft); font-variant-numeric: tabular-nums; }
+.cs-row svg { width: 18px; height: 18px; }
+.cs .cs-row h3 { font-size: 20px; line-height: 1.3; letter-spacing: -.015em; }
+.cs-row p { color: var(--soft); font-size: 15px; }
+.cs-row.is-next { border-color: var(--red); background: #1c1d20; }
+.cs-row.is-locked h3 { color: var(--soft); }
+.cs-row.is-locked, .cs-row.is-locked > span { color: #a9a9ac; }
+.cs-row.is-locked p { color: #a9a9ac; }
+a.cs-row { transition: background-color .15s; }
+a.cs-row:hover { background: #26272b; }
+a.cs-row:hover .rz-btn { background: var(--inverse); border-color: var(--inverse); color: var(--inverse-text); }
+.cs a.cs-row:focus-visible { outline-offset: -4px; }
+.cs-later { display: grid; grid-template-columns: 4fr 8fr; gap: 24px; margin-bottom: 72px; }
+
+@media (max-width: 1080px) {
+  .cs-app { grid-template-columns: minmax(0, 1fr); max-width: 780px; margin: 32px auto 0; }
+  .cs-app .rz-side li { justify-content: center; }
+  .cs-main { min-height: 520px; padding: 32px 32px 32px; }
+  .cs-module, .cs-later { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-bottom: 64px; }
+  .cs-module-text p { max-width: 36em; }
+}
+@media (max-width: 640px) {
+  .cs { padding-bottom: 48px; }
+  .cs-page { width: calc(100% - 32px); }
+  .cs-page.is-lesson { width: 100%; }
+  .cs-app { margin-top: 16px; border-inline: 0; }
+  .cs h1 { font-size: 34px; }
+  .cs h2 { font-size: 28px; }
+  .cs-main { min-height: 480px; padding: 22px 16px 24px; }
+  .cs-segments { margin-bottom: 24px; }
+  .cs-foot { padding-top: 28px; }
+  .cs-foot.is-single .rz-btn { width: 100%; }
+  .cs-foot.is-intro { flex-direction: column; align-items: stretch; }
+  .cs-lede { font-size: 18px; }
+  .cs-prose { font-size: 17px; }
+  .cs-quote { font-size: 29px; }
+  .cs .cs-name { font-size: 46px; }
+  .cs .rz-talk { font-size: 21px; }
+  .cs .rz-talk dt { line-height: 22px; }
+  .cs-scenario { font-size: 21px; }
+  .cs-post { padding: 16px 16px 18px; }
+  .cs-post > p:last-child { font-size: 18px; }
+  .cs .rz-prompt { margin-top: 28px; }
+  .cs .rz-options[data-count] { grid-template-columns: 1fr; }
+  .cs .rz-option { flex-direction: row; align-items: center; min-height: 52px; padding: 10px 14px; }
+  .cs-stats { gap: 16px 36px; margin: 24px 0 28px; }
+  .cs-stats dd { font-size: 40px; }
+  .cs-wall { padding: 20px 18px; }
+  .cs-wall .rz-btn, .cs-actions .rz-btn { width: 100%; }
+  .cs-title { padding: 56px 0 36px; gap: 14px; }
+  .cs .cs-title h1 { font-size: 52px; }
+  .cs-start { margin-bottom: 56px; padding: 20px 20px 22px; }
+  .cs .cs-start h2 { padding-right: 40px; }
+  .cs-row { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; padding: 16px 14px 16px 12px; }
+  .cs .cs-row h3 { font-size: 18px; }
+  .cs-row .rz-btn { padding: 0 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .cs-in { animation: none; } }

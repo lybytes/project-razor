@@ -25,7 +25,7 @@ const ExampleBody = ({ example }: { example: ConceptExample }) =>
           <div key={i} className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className={`mt-0.5 w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold ${
+              className={`mt-0.5 w-6 h-6 shrink-0 rounded-full [.rz_&]:rounded-none flex items-center justify-center text-[11px] font-bold ${
                 isMover ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
               }`}
             >

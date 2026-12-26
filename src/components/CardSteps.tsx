@@ -1,6 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { StepQuestion } from "@/components/StepQuestion";
 import { VERDICT_OPTIONS, type Judgement } from "@/data/courseData";
@@ -32,6 +30,7 @@ export const CardSteps = ({ card, moveResult, after, nextLabel = "Next", onResul
   const [answered, setAnswered] = useState(false);
   const step = steps[stepIndex];
   const isLast = stepIndex === steps.length - 1;
+  const meta = steps.length > 1 ? `Step ${stepIndex + 1} of ${steps.length}` : undefined;
 
   const handleAnswered = (correct: boolean) => {
     setAnswered(true);
@@ -44,15 +43,12 @@ export const CardSteps = ({ card, moveResult, after, nextLabel = "Next", onResul
   };
 
   return (
-    <div className="space-y-4">
-      {steps.length > 1 && (
-        <p className="text-xs font-medium text-muted-foreground">Step {stepIndex + 1} of {steps.length}</p>
-      )}
-
+    <div className="cs-steps">
       {step === "move" && (
         <StepQuestion
           key="move"
           prompt="What's the move here?"
+          meta={meta}
           options={card.options}
           correctIndex={card.correctIndex}
           result={moveResult}
@@ -64,6 +60,7 @@ export const CardSteps = ({ card, moveResult, after, nextLabel = "Next", onResul
         <StepQuestion
           key="verdict"
           prompt="Does it hold up?"
+          meta={meta}
           options={VERDICT_OPTIONS.map(v => v.label)}
           correctIndex={VERDICT_OPTIONS.findIndex(v => v.value === card.verdict)}
           result={card.verdictWhy ? <p><InlineMarkdown text={card.verdictWhy} /></p> : null}
@@ -76,6 +73,7 @@ export const CardSteps = ({ card, moveResult, after, nextLabel = "Next", onResul
         <StepQuestion
           key="check"
           prompt="So what would you actually check?"
+          meta={meta}
           options={card.whatToCheck.options}
           correctIndex={card.whatToCheck.correctIndex}
           result={<p><InlineMarkdown text={card.whatToCheck.feedback} /></p>}
@@ -84,18 +82,10 @@ export const CardSteps = ({ card, moveResult, after, nextLabel = "Next", onResul
         />
       )}
 
+      {answered && isLast && after}
       {answered && (
-        <div className="space-y-4 animate-fade-up">
-          {isLast && after}
-          {isLast ? (
-            <Button onClick={onNext} className="w-full">
-              {nextLabel} <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          ) : (
-            <Button onClick={goOn} className="w-full">
-              Continue <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          )}
+        <div className="cs-foot is-single cs-in">
+          <button type="button" className="rz-btn" onClick={isLast ? onNext : goOn}>{isLast ? nextLabel : "Continue"}</button>
         </div>
       )}
     </div>

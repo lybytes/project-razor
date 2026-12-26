@@ -53,26 +53,26 @@ export const HeroDemo = () => {
   const [first, second] = pair[card].dialogue ?? [];
 
   return (
-    <BrowserFrame url="project-razor.com/train/lesson/1-1" label="Try a question from lesson 1.1" className="hm-frame-hero">
-      <div className="hm-app hm-app-hero">
-        <div className="hm-side">
+    <BrowserFrame url="project-razor.com/train/lesson/1-1" label="Try a question from lesson 1.1" className="rz-frame-hero">
+      <div className="rz-app rz-app-hero">
+        <div className="rz-side">
           <p>Lesson 1.1</p>
-          <h2>{lesson.title}</h2>
+          <h2 className="rz-side-title">{lesson.title}</h2>
           <ol>
             {["Learn", "Practice", "In the Wild", "Summary"].map(stage => (
               <li key={stage} aria-current={stage === "Practice" ? "step" : undefined}>{stage}</li>
             ))}
           </ol>
         </div>
-        <div className="hm-main">
+        <div className="rz-main">
           <dl
             key={card}
-            className={`hm-talk${answered || step === 1 ? " is-marked" : ""}${answered && step === 1 ? " is-judged" : ""}`}
+            className={`rz-talk${answered || step === 1 ? " is-marked" : ""}${answered && step === 1 ? " is-judged" : ""}`}
           >
             <dt>{first.speaker}</dt>
-            <dd>&ldquo;<Marked text={first.line} phrase={DECIDING_DETAIL} className="hm-detail" />&rdquo;</dd>
+            <dd>&ldquo;<Marked text={first.line} phrase={DECIDING_DETAIL} className="rz-detail" />&rdquo;</dd>
             <dt>{second.speaker}</dt>
-            <dd>&ldquo;<Marked text={second.line} phrase={THE_MOVE} className="hm-move" />&rdquo;</dd>
+            <dd>&ldquo;<Marked text={second.line} phrase={THE_MOVE} className="rz-move" />&rdquo;</dd>
           </dl>
           <DemoQuestion
             step={steps[card][step]}

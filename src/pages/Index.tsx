@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
-import { HomeHeader } from "@/components/home/HomeHeader";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { SiteHeader } from "@/components/razor/SiteHeader";
 import { HeroDemo } from "@/components/home/HeroDemo";
 import { LearnDemo, PracticeDemo, WildDemo } from "@/components/home/FeatureDemos";
 import { Exhibits } from "@/components/home/Exhibits";
@@ -48,31 +49,38 @@ const questions = [
   { q: "Will my lesson 1 progress carry over?", a: "Yes, if you sign up and confirm your email in the same browser. It won’t follow you to a different one." },
 ];
 
-const Index = () => (
-  <div className="home">
-    <div className="hm-announce">
+const Index = () => {
+  const { hash } = useLocation();
+  // Arriving from another page's "Questions" link: the router doesn't scroll to hashes.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, [hash]);
+
+  return (
+  <div className="rz home">
+    <div className="rz-announce">
       <b>Module 2</b>
       <span>Playing on Feelings<i>: when mockery and the crowd stand in for an argument</i></span>
       <Link to="/train">See the course&nbsp;→</Link>
     </div>
 
-    <div className="hm-top">
-      <div className="hm-glow" aria-hidden="true" />
-      <HomeHeader />
+    <div className="rz-top">
+      <div className="rz-glow" aria-hidden="true" />
+      <SiteHeader />
       <main>
-        <section className="hm-intro">
+        <section className="rz-intro">
           <h1><span>You&rsquo;re easier to fool </span><span>than you think.</span></h1>
-          <p className="hm-sub">Razor trains you to spot a bad argument, and to notice when the cheap shot is actually a fair point.</p>
-          <div className="hm-cta">
-            <Link className="hm-btn" to="/train/lesson/1-1">Start Course</Link>
-            <Link className="hm-btn hm-btn-quiet" to="/learn">Browse the Library</Link>
+          <p className="rz-sub">Razor trains you to spot a bad argument, and to notice when the cheap shot is actually a fair point.</p>
+          <div className="rz-cta">
+            <Link className="rz-btn" to="/train/lesson/1-1">Start Course</Link>
+            <Link className="rz-btn rz-btn-quiet" to="/learn">Browse the Library</Link>
             <p>Try lesson 1 now, no sign-up required.</p>
           </div>
         </section>
 
         <HeroDemo />
 
-        <div className="hm-proof">
+        <div className="rz-proof">
           <p>Independent. Not funded by any party, campaign or advocacy organisation.</p>
           <dl>
             <div><dt>tactics and biases</dt><dd>{libraryCount}</dd></div>
@@ -81,59 +89,59 @@ const Index = () => (
           </dl>
         </div>
 
-        <section className="hm-band" aria-labelledby="how">
-          <div className="hm-head hm-head-centre">
+        <section className="rz-band" aria-labelledby="how">
+          <div className="rz-head rz-head-centre">
             <h2 id="how">Name it. Then judge it.</h2>
             <p>Shouting &ldquo;straw man!&rdquo; doesn&rsquo;t win anything. Every lesson takes you from the name of a move to whether it matters.</p>
           </div>
           {features.map(f => (
-            <div className="hm-feature" key={f.title}>
-              <div className="hm-feature-text">
+            <div className="rz-feature" key={f.title}>
+              <div className="rz-feature-text">
                 <h3>{f.title}</h3>
                 <p>{f.body}</p>
-                <Link className="hm-textlink" to={f.link.to}>{f.link.label}</Link>
+                <Link className="rz-textlink" to={f.link.to}>{f.link.label}</Link>
               </div>
               {f.demo}
             </div>
           ))}
         </section>
 
-        <section className="hm-band" aria-labelledby="exhibits">
-          <div className="hm-head">
+        <section className="rz-band" aria-labelledby="exhibits">
+          <div className="rz-head">
             <h2 id="exhibits">Three people who&rsquo;d like a word</h2>
             <p>Illustrative posts from lesson 1. Make up your mind before you look.</p>
           </div>
           <Exhibits />
         </section>
 
-        <section className="hm-band" aria-labelledby="start">
-          <div className="hm-head">
+        <section className="rz-band" aria-labelledby="start">
+          <div className="rz-head">
             <h2 id="start">Pick your way in</h2>
           </div>
-          <div className="hm-ways">
-            <div className="hm-way">
+          <div className="rz-ways">
+            <div className="rz-way">
               <h3>Lesson 1</h3>
               <p>Two tactics to start with: {freeLessonConcepts.join(" and ")}. No sign-up required.</p>
-              <Link className="hm-btn" to="/train/lesson/1-1">Start Course</Link>
+              <Link className="rz-btn" to="/train/lesson/1-1">Start Course</Link>
             </div>
-            <div className="hm-way">
+            <div className="rz-way">
               <h3>The Library</h3>
               <p>All {libraryCount} tactics and biases, to read in any order.</p>
-              <Link className="hm-btn" to="/learn">Browse the Library</Link>
+              <Link className="rz-btn" to="/learn">Browse the Library</Link>
             </div>
-            <div className="hm-way">
+            <div className="rz-way">
               <h3>The Gauntlet</h3>
               <p>{getGauntletQuestions(1).length} posts mixing every tactic in Module 1. Opens when you&rsquo;ve finished its lessons.</p>
-              <Link className="hm-btn" to="/train">See what&rsquo;s before it</Link>
+              <Link className="rz-btn" to="/train">See what&rsquo;s before it</Link>
             </div>
           </div>
         </section>
 
-        <section className="hm-band" id="questions" aria-labelledby="questions-title">
-          <div className="hm-head">
+        <section className="rz-band" id="questions" aria-labelledby="questions-title">
+          <div className="rz-head">
             <h2 id="questions-title">Fair questions</h2>
           </div>
-          <dl className="hm-faq">
+          <dl className="rz-faq">
             {questions.map(({ q, a }) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}
           </dl>
         </section>
@@ -141,6 +149,7 @@ const Index = () => (
       <HomeFooter />
     </div>
   </div>
-);
+  );
+};
 
 export default Index;

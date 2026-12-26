@@ -40,12 +40,12 @@ export const DemoQuestion = ({ step, meta, hint, picked, onPick, next }: DemoQue
   }, [step]);
 
   return (
-    <div className="hm-question">
-      <div className="hm-prompt">
+    <div className="rz-question">
+      <div className="rz-prompt">
         <h3 ref={promptRef} tabIndex={-1}>{step.prompt}</h3>
         {meta && <span>{meta}</span>}
       </div>
-      <div className="hm-options" data-count={step.options.length}>
+      <div className="rz-options" data-count={step.options.length}>
         {step.options.map((option, i) => {
           const isRight = answered && i === step.correctIndex;
           const isWrong = answered && i === picked && !isRight;
@@ -53,7 +53,7 @@ export const DemoQuestion = ({ step, meta, hint, picked, onPick, next }: DemoQue
             <button
               key={option}
               type="button"
-              className={`hm-option${isRight ? " is-right" : ""}${isWrong ? " is-wrong" : ""}`}
+              className={`rz-option${isRight ? " is-right" : ""}${isWrong ? " is-wrong" : ""}`}
               disabled={answered}
               onClick={() => onPick(i)}
             >
@@ -63,16 +63,16 @@ export const DemoQuestion = ({ step, meta, hint, picked, onPick, next }: DemoQue
           );
         })}
       </div>
-      <div className="hm-feedback" ref={feedbackRef} aria-live="polite">
+      <div className="rz-feedback" ref={feedbackRef} aria-live="polite">
         {answered ? (
           <>
             <p>
               <strong>{picked === step.correctIndex ? "Correct." : "Not quite."}</strong> <InlineMarkdown text={step.feedback} />
             </p>
             {"to" in next ? (
-              <Link className="hm-btn" to={next.to}>{next.label}</Link>
+              <Link className="rz-btn" to={next.to}>{next.label}</Link>
             ) : (
-              <button type="button" className="hm-btn" onClick={next.onClick}>{next.label}</button>
+              <button type="button" className="rz-btn" onClick={next.onClick}>{next.label}</button>
             )}
           </>
         ) : (

@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 
 export const HomeFooter = () => (
-  <footer className="hm-footer">
-    <div className="hm-footer-links">
+  <footer className="rz-footer">
+    <div className="rz-footer-links">
       <nav aria-labelledby="footer-course">
         <h2 id="footer-course">Course</h2>
         <Link to="/train/lesson/1-1">Lesson 1</Link>
@@ -21,8 +21,8 @@ export const HomeFooter = () => (
         <Link to="/terms">Terms</Link>
       </nav>
     </div>
-    <p className="hm-wordmark" aria-hidden="true">Project Razor</p>
-    <div className="hm-footnote">
+    <p className="rz-wordmark" aria-hidden="true">Project Razor</p>
+    <div className="rz-footnote">
       <p>© {new Date().getFullYear()} Project Razor</p>
       <p>For people aged 16 and over.</p>
     </div>

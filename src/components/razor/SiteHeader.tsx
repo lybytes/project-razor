@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 
-export const HomeHeader = () => {
+interface SiteHeaderProps {
+  /** Hidden on course screens, where the page itself has the next action. */
+  showStart?: boolean;
+}
+
+export const SiteHeader = ({ showStart = true }: SiteHeaderProps) => {
+  const { pathname } = useLocation();
   const { hasSession, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -28,30 +34,30 @@ export const HomeHeader = () => {
 
   const links = (
     <>
-      <Link to="/train">Course</Link>
-      <Link to="/learn">Library</Link>
-      <a href="#questions">Questions</a>
-      <Link to="/about">About</Link>
+      <NavLink to="/train">Course</NavLink>
+      <NavLink to="/learn">Library</NavLink>
+      {pathname === "/" ? <a href="#questions">Questions</a> : <Link to="/#questions">Questions</Link>}
+      <NavLink to="/about">About</NavLink>
     </>
   );
   const account = !loading && (hasSession ? <Link to="/account">Account</Link> : <Link to="/auth">Sign in</Link>);
 
   return (
-    <header className="hm-bar">
-      <Link className="hm-logo" to="/" aria-label="Project Razor home">
-        <i className="hm-mark" aria-hidden="true" />
+    <header className="rz-bar">
+      <Link className="rz-logo" to="/" aria-label="Project Razor home">
+        <i className="rz-mark" aria-hidden="true" />
         Razor
       </Link>
-      <nav className="hm-nav" aria-label="Main">{links}</nav>
-      <div className="hm-actions">
-        <span className="hm-account">{account}</span>
-        <Link className="hm-btn hm-btn-sm" to="/train/lesson/1-1">Start Course</Link>
-        <div className="hm-menu" ref={menuRef}>
-          <button ref={toggleRef} type="button" aria-expanded={open} aria-controls="home-menu" onClick={() => setOpen(o => !o)}>
+      <nav className="rz-nav" aria-label="Main">{links}</nav>
+      <div className="rz-actions">
+        <span className="rz-account">{account}</span>
+        {showStart && <Link className="rz-btn rz-btn-sm" to="/train/lesson/1-1">Start Course</Link>}
+        <div className="rz-menu" ref={menuRef}>
+          <button ref={toggleRef} type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(o => !o)}>
             {open ? "Close" : "Menu"}
           </button>
           {open && (
-            <nav id="home-menu" aria-label="Menu" onClick={() => setOpen(false)}>
+            <nav id="site-menu" aria-label="Menu" onClick={() => setOpen(false)}>
               {links}
               {account}
             </nav>
