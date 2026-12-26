@@ -1,5 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { ROOM_H, ROOM_W, SAM, YOU, drawMarker, drawPerson, drawRoom, type Dir } from "@/game/pixelArt";
+import { ROOM_H, ROOM_W, drawMarker, drawPerson, drawRoom, loadArt, type Dir } from "@/game/pixelArt";
 import type { ClueId } from "@/game/partnerScene";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +73,7 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
     if (!canvas || !ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const w = world.current;
+    const art = loadArt();
     let raf = 0;
     let last = performance.now();
 
@@ -164,12 +165,11 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
       const camY = (74 - viewH / 2) * w.zoom;
       ctx.setTransform(SCALE * z, 0, 0, SCALE * z, -camX * SCALE * z, -camY * SCALE * z);
       ctx.imageSmoothingEnabled = false;
-      drawRoom(ctx, samHome && !sam.arrived);
+      drawRoom(ctx, art.room, samHome && !sam.arrived);
 
-      const frame = (walk: number) => (walk ? 1 + (Math.floor(walk * 7) % 2) : 0);
-      const people = [{ look: YOU, p: you as { x: number; y: number; dir: Dir; walk: number } }];
-      if (samHome) people.push({ look: SAM, p: sam });
-      people.sort((a, b) => a.p.y - b.p.y).forEach(({ look, p }) => drawPerson(ctx, look, p.x, p.y, p.dir, frame(p.walk)));
+      const people = [{ sprite: art.you, p: you as { x: number; y: number; dir: Dir; walk: number } }];
+      if (samHome) people.push({ sprite: art.sam, p: sam });
+      people.sort((a, b) => a.p.y - b.p.y).forEach(({ sprite, p }) => drawPerson(ctx, sprite, p.x, p.y, p.dir, p.walk));
 
       if (!talking) {
         const bounce = reduced ? 0 : Math.round(Math.sin(now / 220));

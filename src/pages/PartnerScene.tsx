@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, Heart, MessageSquare, X } from "lucide-react";
 import { Navigation } from "@/components/Navigation";
 import { RoomCanvas, type TargetId } from "@/components/game/RoomCanvas";
-import { drawPortrait } from "@/game/pixelArt";
+import { PORTRAITS } from "@/game/pixelArt";
 import {
   CLUES, CLUE_IDS, REPLY_EFFECTS, REPLY_LABELS, START_METER, VERDICT_CHOICES, getEnding, rounds,
   type ClueId, type Mood, type Reply,
@@ -20,17 +20,10 @@ interface Turn {
 
 const clamp = (n: number) => Math.min(100, Math.max(0, n));
 
-const Portrait = ({ mood }: { mood: Mood }) => {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const ctx = ref.current?.getContext("2d");
-    if (ctx) drawPortrait(ctx, mood);
-  }, [mood]);
-  return (
-    <canvas ref={ref} width={32} height={32} role="img" aria-label={`Sam looks ${mood}`}
-      className="w-16 h-16 sm:w-24 sm:h-24 shrink-0 pixel-panel" style={{ imageRendering: "pixelated" }} />
-  );
-};
+const Portrait = ({ mood }: { mood: Mood }) => (
+  <img src={PORTRAITS[mood]} width={128} height={128} alt={`Sam looks ${mood}`}
+    className="w-20 h-20 sm:w-32 sm:h-32 shrink-0 pixel-panel" style={{ imageRendering: "pixelated" }} />
+);
 
 const Meter = ({ label, value, icon: Icon, colour }: { label: string; value: number; icon: React.ElementType; colour: string }) => (
   <div className="flex-1 min-w-0">
