@@ -1,0 +1,24 @@
+@font-face {
+  font-family: "VT323";
+  src: url("../../assets/fonts/vt323-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  /* VT323 draws small for its point size */
+  size-adjust: 125%;
+}
+
+.font-pixel {
+  font-family: "VT323", ui-monospace, monospace;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Stepped corners, so panels look drawn rather than rounded */
+.pixel-panel {
+  clip-path: polygon(
+    0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0,
+    calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%,
+    6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)
+  );
+}

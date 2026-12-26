@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -29,6 +29,9 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import removedSlugRedirects from "./data/removed-slug-redirects.json";
 
+// Prototype: not linked from the site yet, and kept out of the main bundle.
+const PartnerScene = lazy(() => import("./pages/PartnerScene"));
+
 const queryClient = new QueryClient();
 
 const PageTitle = () => {
@@ -55,6 +58,7 @@ const PageTitle = () => {
       if (pathname === "/reset-password") return `Reset Password | ${base}`;
       if (pathname === "/account") return `Account | ${base}`;
       if (pathname === "/privacy") return `Privacy | ${base}`;
+      if (pathname === "/play/partner") return `The Partner | ${base}`;
       if (pathname === "/terms") return `Terms | ${base}`;
       return base;
     })();
@@ -101,6 +105,7 @@ const App = () => {
               <Route path="/account" element={<Account />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
+              <Route path="/play/partner" element={<Suspense fallback={null}><PartnerScene /></Suspense>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
