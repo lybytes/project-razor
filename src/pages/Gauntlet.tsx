@@ -20,6 +20,7 @@ const Gauntlet = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [xpEarned, setXpEarned] = useState(0);
   const [missedConcepts, setMissedConcepts] = useState<string[]>([]);
   const [judged, setJudged] = useState<JudgedTally>(EMPTY_TALLY);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -103,16 +104,17 @@ const Gauntlet = () => {
 
   const post = questions[currentIndex];
 
+  const passed = correctCount >= 6;
+
   const handleNext = () => {
     if (currentIndex + 1 < questions.length) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      completeGauntlet(moduleId, correctCount);
+      setXpEarned(completeGauntlet(moduleId, correctCount, passed));
       setFinished(true);
     }
   };
 
-  const passed = correctCount >= 6;
   const totalQuestions = questions.length;
   const nextModule = modules.find(m => m.id === moduleNum + 1);
   const nextModuleUnlocked = nextModule ? isModuleUnlocked(nextModule.id) : false;
@@ -121,7 +123,7 @@ const Gauntlet = () => {
     <dl className="cs-stats">
       <div><dt>Moves spotted</dt><dd>{correctCount}/{totalQuestions}</dd></div>
       {judged.verdictTotal > 0 && <div><dt>Judged correctly</dt><dd>{judged.verdictCorrect}/{judged.verdictTotal}</dd></div>}
-      {passed && <div><dt>XP earned</dt><dd>+500</dd></div>}
+      {xpEarned > 0 && <div><dt>XP earned</dt><dd>+{xpEarned}</dd></div>}
     </dl>
   );
 

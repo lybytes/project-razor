@@ -10,6 +10,8 @@ interface CourseProgress {
   lessonStage: Record<string, number>;
   gauntletComplete: Record<string, boolean>;
   gauntletScore: Record<string, number>;
+  /** Modules whose Gauntlet XP has been paid out. It is only ever paid once. */
+  gauntletXpAwarded: Record<string, boolean>;
   xpTotal: number;
   conceptsUnlocked: string[];
   drillScores: Record<string, { correct: number; total: number }>;
@@ -21,6 +23,7 @@ const DEFAULT_PROGRESS: CourseProgress = {
   lessonStage: {},
   gauntletComplete: {},
   gauntletScore: {},
+  gauntletXpAwarded: {},
   xpTotal: 0,
   conceptsUnlocked: [],
   drillScores: {},
@@ -31,7 +34,8 @@ interface CourseProgressContextType {
   progress: CourseProgress;
   completeLesson: (lessonId: string, concepts: string[]) => void;
   setLessonStage: (lessonId: string, stage: number) => void;
-  completeGauntlet: (moduleId: string, score: number) => void;
+  /** Records an attempt and returns the XP it earned: only a first pass earns any. */
+  completeGauntlet: (moduleId: string, score: number, passed: boolean) => number;
   saveDrillScore: (lessonId: string, correct: number, total: number) => void;
   saveWarzoneScore: (lessonId: string, correct: number, total: number) => void;
   addXP: (amount: number) => void;
@@ -48,13 +52,24 @@ const CourseProgressContext = createContext<CourseProgressContextType | null>(nu
 
 const STORAGE_KEY = "project-razor-course-progress";
 const GUEST_MIGRATED_KEY = "project-razor-guest-progress-migrated";
+const GAUNTLET_XP = 500;
 
+const readStoredProgress = (stored: string): CourseProgress => {
+  const saved = JSON.parse(stored) as Partial<CourseProgress>;
+  return {
+    ...DEFAULT_PROGRESS,
+    ...saved,
+    // Progress saved before this was tracked got XP for every finished attempt,
+    // pass or fail, so any Gauntlet already completed has been paid.
+    gauntletXpAwarded: saved.gauntletXpAwarded ?? { ...saved.gauntletComplete },
+  };
+};
 
 export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [progress, setProgress] = useState<CourseProgress>(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? { ...DEFAULT_PROGRESS, ...JSON.parse(stored) } : DEFAULT_PROGRESS;
+      return stored ? readStoredProgress(stored) : DEFAULT_PROGRESS;
     } catch {
       return DEFAULT_PROGRESS;
     }
@@ -176,14 +191,17 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
     }));
   }, []);
 
-  const completeGauntlet = useCallback((moduleId: string, score: number) => {
+  const completeGauntlet = useCallback((moduleId: string, score: number, passed: boolean) => {
+    const xpEarned = passed && !progress.gauntletXpAwarded[moduleId] ? GAUNTLET_XP : 0;
     setProgress(prev => ({
       ...prev,
       gauntletComplete: { ...prev.gauntletComplete, [moduleId]: true },
       gauntletScore: { ...prev.gauntletScore, [moduleId]: score },
-      xpTotal: prev.xpTotal + 500,
+      gauntletXpAwarded: xpEarned > 0 ? { ...prev.gauntletXpAwarded, [moduleId]: true } : prev.gauntletXpAwarded,
+      xpTotal: prev.xpTotal + xpEarned,
     }));
-  }, []);
+    return xpEarned;
+  }, [progress.gauntletXpAwarded]);
 
   const saveDrillScore = useCallback((lessonId: string, correct: number, total: number) => {
     setProgress(prev => ({
