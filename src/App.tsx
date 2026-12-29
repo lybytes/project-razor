@@ -27,6 +27,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Account from "./pages/Account";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
+import Universities from "./pages/Universities";
 import removedSlugRedirects from "./data/removed-slug-redirects.json";
 
 const queryClient = new QueryClient();
@@ -56,6 +57,7 @@ const PageTitle = () => {
       if (pathname === "/account") return `Account | ${base}`;
       if (pathname === "/privacy") return `Privacy | ${base}`;
       if (pathname === "/terms") return `Terms | ${base}`;
+      if (pathname === "/universities") return `For Universities | ${base}`;
       return base;
     })();
     document.title = pageTitle;
@@ -101,6 +103,7 @@ const App = () => {
               <Route path="/account" element={<Account />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
+              <Route path="/universities" element={<Universities />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

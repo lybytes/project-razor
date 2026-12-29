@@ -5,7 +5,7 @@
 
 export const PRIVACY_TITLE = "Privacy Policy";
 export const TERMS_TITLE = "Terms of Service";
-export const LEGAL_LAST_UPDATED = "15 September 2026";
+export const LEGAL_LAST_UPDATED = "29 December 2026";
 const PRIVACY_LAST_UPDATED = "26 December 2026";
 
 const sectionH2 = "text-xl font-bold text-foreground mb-2";
@@ -189,9 +189,47 @@ export const TermsBody = () => (
       <h2 className={sectionH2}>Intellectual property</h2>
       <p className={bodyText}>
         Project Razor and its content are owned by us or our licensors. You may use the app for your
-        personal, non-commercial learning. You may not copy, redistribute, or resell the content
-        without permission.
+        personal, non-commercial learning, including learning that is part of a course you are
+        taking. You may not copy, redistribute, or resell the content without permission.
+        Universities may also use the app with students as set out in &ldquo;Use by
+        universities&rdquo; below.
       </p>
+    </section>
+
+    {/* DRAFT: needs Billy's approval, and ideally a legal check, before it goes live. */}
+    <section>
+      <h2 className={sectionH2}>Use by universities</h2>
+      <div className={`space-y-3 ${bodyText}`}>
+        <p>
+          A university may use Project Razor with its students as a pilot once we have agreed to it
+          in writing. An email from us is enough. The agreement will say which module or group the
+          pilot covers and when it starts and ends.
+        </p>
+        <p>
+          During an agreed pilot, teaching staff may direct students to the app, show it in class,
+          and use short extracts in teaching materials for that module, as long as they credit
+          Project Razor. They may not copy whole lessons, upload our content to another platform, or
+          charge students for access. Linking to the app is fine.
+        </p>
+        <p>
+          Each student needs their own account, must meet the age requirement above, and agrees to
+          these Terms for themselves. Staff must not create accounts for students or ask for their
+          login details. We do not give a university access to a student&apos;s account, progress, or
+          scores.
+        </p>
+        <p>
+          Taking part should be optional for students. Scores in the app are for practice, and must
+          not be used to decide marks, progression, or any other formal result.
+        </p>
+        <p>
+          We do not charge for pilots. Either side may end a pilot at any time by telling the other
+          in writing. Students may keep using their own accounts under these Terms after it ends.
+        </p>
+        <p>
+          A pilot is not a partnership or an endorsement. Neither side may use the other&apos;s name
+          or logo in publicity without written permission.
+        </p>
+      </div>
     </section>
 
     <section>

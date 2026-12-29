@@ -252,6 +252,7 @@ const Index = () => {
           </p>
           <nav className="mt-3 flex items-center justify-center gap-6">
             <Link to="/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">About</Link>
+            <Link to="/universities" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Universities</Link>
             <Link to="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy</Link>
             <Link to="/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Terms</Link>
           </nav>

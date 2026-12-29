@@ -15,6 +15,12 @@ export const Footer = () => {
             About
           </Link>
           <Link
+            to="/universities"
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors min-h-11 flex items-center"
+          >
+            Universities
+          </Link>
+          <Link
             to="/privacy"
             className="text-sm text-muted-foreground hover:text-foreground transition-colors min-h-11 flex items-center"
           >
