@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
 import { PageShell } from "@/components/PageShell";
 import { useCourseProgress } from "@/contexts/CourseProgressContext";
-import { getGauntletQuestions, modules, getNextLessonId, type WarzonePost } from "@/data/courseData";
+import { GAUNTLET_PASS_MARK, GAUNTLET_XP, getGauntletQuestions, modules, getNextLessonId, type WarzonePost } from "@/data/courseData";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronRight, Trophy, Shield, RotateCcw, Target, X } from "lucide-react";
@@ -24,6 +24,7 @@ const Gauntlet = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [xpEarned, setXpEarned] = useState(0);
   const [missedConcepts, setMissedConcepts] = useState<string[]>([]);
   const [judged, setJudged] = useState<JudgedTally>(EMPTY_TALLY);
   const contentRef = useRef<HTMLElement>(null);
@@ -97,12 +98,15 @@ const Gauntlet = () => {
     if (currentIndex + 1 < questions.length) {
       setCurrentIndex(currentIndex + 1);
     } else {
+      // XP is for the first pass only, so a replay mustn't claim it again.
+      const alreadyPassed = (progress.gauntletScore[moduleId] ?? 0) >= GAUNTLET_PASS_MARK;
+      setXpEarned(alreadyPassed ? 0 : GAUNTLET_XP);
       completeGauntlet(moduleId, correctCount);
       setFinished(true);
     }
   };
 
-  const passed = correctCount >= 6;
+  const passed = correctCount >= GAUNTLET_PASS_MARK;
   const totalQuestions = questions.length;
   const nextModule = modules.find(m => m.id === moduleNum + 1);
   const nextModuleUnlocked = nextModule ? isModuleUnlocked(nextModule.id) : false;
@@ -181,7 +185,7 @@ const Gauntlet = () => {
                   {moduleData?.title}
                 </h2>
                 <p className="text-lg text-muted-foreground mb-8 max-w-md mx-auto leading-relaxed">
-                  You passed the gauntlet and earned <span className="text-foreground font-medium">+500 XP</span>. {describeTallies(correctCount, totalQuestions, judged)}
+                  You passed the gauntlet{xpEarned > 0 && <> and earned <span className="text-foreground font-medium">+{xpEarned} XP</span></>}. {describeTallies(correctCount, totalQuestions, judged)}
                 </p>
 
                 {missedConcepts.length > 0 && (
@@ -226,7 +230,7 @@ const Gauntlet = () => {
                   {describeTallies(correctCount, totalQuestions, judged)}
                 </p>
                 <p className="text-muted-foreground mb-8">
-                  You need 6/{totalQuestions} to pass. Review the missed concepts and try again.
+                  You need {GAUNTLET_PASS_MARK}/{totalQuestions} to pass. Review the missed concepts and try again.
                 </p>
 
                 {missedConcepts.length > 0 && (
