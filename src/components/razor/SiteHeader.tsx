@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 
 interface SiteHeaderProps {
-  /** Hidden on course screens, where the page itself has the next action. */
+  /** Hidden where the page itself has the next action (course, forms). */
   showStart?: boolean;
 }
 
@@ -40,7 +40,7 @@ export const SiteHeader = ({ showStart = true }: SiteHeaderProps) => {
       <NavLink to="/about">About</NavLink>
     </>
   );
-  const account = !loading && (hasSession ? <Link to="/account">Account</Link> : <Link to="/auth">Sign in</Link>);
+  const account = !loading && (hasSession ? <NavLink to="/account">Account</NavLink> : <NavLink to="/auth">Sign in</NavLink>);
 
   return (
     <header className="rz-bar">

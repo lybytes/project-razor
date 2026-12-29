@@ -25,7 +25,7 @@ const ExampleBody = ({ example }: { example: ConceptExample }) =>
           <div key={i} className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className={`mt-0.5 w-6 h-6 shrink-0 rounded-full [.rz_&]:rounded-none flex items-center justify-center text-[11px] font-bold ${
+              className={`mt-0.5 w-6 h-6 shrink-0 flex items-center justify-center text-[11px] font-semibold ${
                 isMover ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
               }`}
             >
@@ -55,7 +55,7 @@ export const ConceptExampleCard = ({ example, index, collapsible = false, open, 
   return (
     <div className="py-4 sm:py-5 first:pt-0 last:pb-0">
       <div className="flex gap-3">
-        <span className="text-sm font-bold text-primary w-5 shrink-0 pt-0.5">{index + 1}</span>
+        <span className="text-sm font-semibold text-primary w-5 shrink-0 pt-0.5">{index + 1}</span>
         <div className="flex-1 min-w-0">
           <ExampleBody example={example} />
 
@@ -72,13 +72,13 @@ export const ConceptExampleCard = ({ example, index, collapsible = false, open, 
                 <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
               </button>
               {isOpen && (
-                <p id={explanationId} className="rounded-lg bg-muted/40 px-4 py-3 text-base text-foreground/90 leading-relaxed animate-fade-up">
+                <p id={explanationId} className="bg-muted/40 px-4 py-3 text-base text-foreground/90 leading-relaxed animate-fade-up">
                   <InlineMarkdown text={example.explanation} />
                 </p>
               )}
             </>
           ) : (
-            <p className="mt-3 rounded-lg bg-muted/40 px-4 py-3 text-base text-foreground/90 leading-relaxed">
+            <p className="mt-3 bg-muted/40 px-4 py-3 text-base text-foreground/90 leading-relaxed">
               <InlineMarkdown text={example.explanation} />
             </p>
           )}

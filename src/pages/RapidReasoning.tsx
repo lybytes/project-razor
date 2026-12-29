@@ -1,10 +1,8 @@
 import { useState, useEffect } from "react";
-import { Navigation } from "@/components/Navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PageShell } from "@/components/PageShell";
+import { Field } from "@/components/razor/Field";
 import { Link } from "react-router-dom";
 import scenarios from "@/data/scenarios.json";
-import { ArrowRight } from "lucide-react";
 import { formatBoldText } from "@/lib/formatText";
 import { useStreak } from "@/hooks/useStreak";
 import { useAuth } from "@/hooks/useAuth";
@@ -78,98 +76,40 @@ const RapidReasoning = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
-      
-      <main className="container mx-auto px-4 py-16">
-        <div className="max-w-3xl mx-auto">
-          <div className="mb-8">
-            <Link to="/train" className="text-primary hover:underline mb-4 inline-block">
-              ← Back to Training
-            </Link>
-            <h1 className="text-4xl font-bold text-foreground mb-2">
-              Rapid Reasoning
-            </h1>
-          </div>
+    <PageShell showStart={false}>
+      <p className="pg-back"><Link className="rz-textlink" to="/train">Back to Training</Link></p>
+      <h1>Rapid Reasoning</h1>
 
-          <div className="bg-card border border-border rounded-lg p-8 mb-6">
-            <div className="mb-8">
-              <h2 className="text-sm font-semibold text-primary uppercase tracking-wide mb-4">
-                Scenario
-              </h2>
-              <p className="text-lg text-foreground leading-relaxed">
-                {currentScenario.scenario}
-              </p>
+      <div className="pg-play">
+        <p className="pg-big">{currentScenario.scenario}</p>
+        {!showResult ? (
+          <>
+            <Field
+              id="answer"
+              label="What's the move here?"
+              value={userAnswer}
+              onChange={(e) => setUserAnswer(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && userAnswer.trim() && handleSubmit()}
+              placeholder="Enter your answer..."
+              autoComplete="off"
+            />
+            <button type="button" className="rz-btn rz-btn-solid" onClick={handleSubmit} disabled={!userAnswer.trim()}>Reveal Answer</button>
+          </>
+        ) : (
+          <>
+            <h2 role="status">{isCorrect ? "Well done, that is correct!" : "That's not quite right."}</h2>
+            <div className="pg-prose">
+              <p dangerouslySetInnerHTML={{ __html: formatBoldText(currentScenario.explanation) }} />
             </div>
-
-            {!showResult ? (
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    What&apos;s the move here?
-                  </label>
-                  <Input
-                    type="text"
-                    value={userAnswer}
-                    onChange={(e) => setUserAnswer(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleSubmit()}
-                    placeholder="Enter your answer..."
-                    className="w-full"
-                  />
-                </div>
-                <Button 
-                  onClick={handleSubmit} 
-                  disabled={!userAnswer.trim()}
-                  className="w-full"
-                >
-                  Reveal Answer
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                <div className={`p-6 rounded-lg border-2 ${
-                  isCorrect 
-                    ? 'bg-green-950/20 border-green-600' 
-                    : 'bg-red-950/20 border-red-600'
-                }`}>
-                  <p className={`font-bold text-xl mb-2 ${
-                    isCorrect ? 'text-green-400' : 'text-red-400'
-                  }`}>
-                    {isCorrect ? '✓ Well done, that is correct!' : '✗ That\'s not quite right.'}
-                  </p>
-                </div>
-
-                <div className="bg-muted/20 rounded-lg p-6">
-                  <h3 className="text-xl font-semibold text-foreground mb-4">
-                    Explanation
-                  </h3>
-                  <div 
-                    className="text-foreground leading-relaxed prose prose-invert max-w-none"
-                    dangerouslySetInnerHTML={{ __html: formatBoldText(currentScenario.explanation) }}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
-                  <Button onClick={handleNext} className="w-full">
-                    Continue Playing <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
-                  <Link to="/train" className="w-full">
-                    <Button variant="outline" className="w-full">
-                      Other Training
-                    </Button>
-                  </Link>
-                  <Link to="/learn" className="w-full">
-                    <Button variant="outline" className="w-full">
-                      Study
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </main>
-    </div>
+            <div className="pg-row">
+              <button type="button" className="rz-btn rz-btn-solid" onClick={handleNext}>Continue Playing</button>
+              <Link className="rz-btn" to="/train">Other Training</Link>
+              <Link className="rz-btn rz-btn-quiet" to="/learn">Study</Link>
+            </div>
+          </>
+        )}
+      </div>
+    </PageShell>
   );
 };
 

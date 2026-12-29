@@ -7,11 +7,11 @@ export const PRIVACY_TITLE = "Privacy Policy";
 export const TERMS_TITLE = "Terms of Service";
 export const LEGAL_LAST_UPDATED = "15 September 2026";
 
-const sectionH2 = "text-xl font-bold text-foreground mb-2";
-const bodyText = "text-foreground/90 leading-relaxed";
+const sectionH2 = "text-xl md:text-xl font-medium text-foreground mb-2";
+const bodyText = "text-muted-foreground leading-relaxed";
 
 const Email = () => (
-  <a href="mailto:lybi@tcd.ie" className="text-primary hover:underline">lybi@tcd.ie</a>
+  <a href="mailto:lybi@tcd.ie" className="text-foreground underline underline-offset-4">lybi@tcd.ie</a>
 );
 
 export const PrivacyBody = () => (
