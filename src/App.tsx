@@ -8,7 +8,6 @@ import { CourseProgressProvider } from "@/contexts/CourseProgressContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AnalyticsConsentBanner } from "@/components/AnalyticsConsentBanner";
 import { initAnalyticsIfConsented } from "@/lib/analytics";
-import { browserTitle, getPageMeta, syncCanonicalLink } from "@/lib/pageMeta";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Course from "./pages/Course";
@@ -29,6 +28,7 @@ import Account from "./pages/Account";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import removedSlugRedirects from "./data/removed-slug-redirects.json";
+import { browserTitle, getPageMeta, syncCanonicalLink } from "@/lib/pageMeta";
 
 const queryClient = new QueryClient();
 
