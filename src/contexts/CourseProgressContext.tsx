@@ -1,9 +1,25 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { getProgress, completeLesson as apiCompleteLesson, migrateGuestProgress, type ProgressEntry } from "@/lib/api";
+import {
+  getProgress,
+  completeLesson as apiCompleteLesson,
+  migrateGuestProgress,
+  getGauntletResults,
+  saveGauntletResult,
+  type ProgressEntry,
+} from "@/lib/api";
 import { LESSON_ORDER, getModuleIdFromLesson, isModuleUnlocked } from "@/data/courseData";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
+
+/** A finished Gauntlet that hasn't reached the account yet. */
+interface PendingGauntlet {
+  score: number;
+  /** True if any attempt since the last save passed, so a later fail can't lose the XP. */
+  passed: boolean;
+  /** Who earned it, so it can never be saved to someone else's account. */
+  userId: string | null;
+}
 
 interface CourseProgress {
   lessonComplete: Record<string, boolean>;
@@ -12,6 +28,7 @@ interface CourseProgress {
   gauntletScore: Record<string, number>;
   /** Modules whose Gauntlet XP has been paid out. It is only ever paid once. */
   gauntletXpAwarded: Record<string, boolean>;
+  gauntletPending: Record<string, PendingGauntlet>;
   xpTotal: number;
   conceptsUnlocked: string[];
   drillScores: Record<string, { correct: number; total: number }>;
@@ -24,6 +41,7 @@ const DEFAULT_PROGRESS: CourseProgress = {
   gauntletComplete: {},
   gauntletScore: {},
   gauntletXpAwarded: {},
+  gauntletPending: {},
   xpTotal: 0,
   conceptsUnlocked: [],
   drillScores: {},
@@ -54,15 +72,34 @@ const STORAGE_KEY = "project-razor-course-progress";
 const GUEST_MIGRATED_KEY = "project-razor-guest-progress-migrated";
 const GAUNTLET_XP = 500;
 
+export const GAUNTLET_PASS_SCORE = 6;
+
 const readStoredProgress = (stored: string): CourseProgress => {
   const saved = JSON.parse(stored) as Partial<CourseProgress>;
-  return {
-    ...DEFAULT_PROGRESS,
-    ...saved,
-    // Progress saved before this was tracked got XP for every finished attempt,
-    // pass or fail, so any Gauntlet already completed has been paid.
-    gauntletXpAwarded: saved.gauntletXpAwarded ?? { ...saved.gauntletComplete },
-  };
+  const progress = { ...DEFAULT_PROGRESS, ...saved };
+  if (!saved.gauntletPending) {
+    // Saved before results went to the account: queue them, and count a module
+    // as paid only if its score was a pass, since that's all the account pays.
+    const finished = Object.keys(progress.gauntletComplete).filter(id => progress.gauntletComplete[id]);
+    const passed = (id: string) => (progress.gauntletScore[id] ?? 0) >= GAUNTLET_PASS_SCORE;
+    progress.gauntletXpAwarded = Object.fromEntries(finished.filter(passed).map(id => [id, true]));
+    progress.gauntletPending = Object.fromEntries(
+      finished.map(id => [id, { score: progress.gauntletScore[id] ?? 0, passed: passed(id), userId: null }]),
+    );
+  }
+  return progress;
+};
+
+const withoutPending = (
+  pending: CourseProgress["gauntletPending"],
+  moduleId: string,
+  saved: PendingGauntlet,
+) => {
+  const current = pending[moduleId];
+  // A newer attempt may have been queued while this one was saving.
+  if (!current || current.score !== saved.score || current.passed !== saved.passed) return pending;
+  const { [moduleId]: _saved, ...rest } = pending;
+  return rest;
 };
 
 export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -78,6 +115,45 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   }, [progress]);
+
+  const saveGauntlet = useCallback(async (moduleId: string, pending: PendingGauntlet) => {
+    await saveGauntletResult(Number(moduleId), pending.score, pending.passed);
+    setProgress(prev => ({
+      ...prev,
+      gauntletPending: withoutPending(prev.gauntletPending, moduleId, pending),
+    }));
+  }, []);
+
+  const syncGauntlets = useCallback(async (userId: string) => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const pending = stored ? readStoredProgress(stored).gauntletPending : {};
+    for (const [moduleId, entry] of Object.entries(pending)) {
+      if (entry.userId === null || entry.userId === userId) await saveGauntlet(moduleId, entry);
+    }
+
+    const results = await getGauntletResults(userId);
+    // Signed out or switched account while this was loading: drop it.
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user.id !== userId) return;
+
+    setProgress(prev => {
+      const next = {
+        ...prev,
+        gauntletComplete: { ...prev.gauntletComplete },
+        gauntletScore: { ...prev.gauntletScore },
+        gauntletXpAwarded: { ...prev.gauntletXpAwarded },
+      };
+      for (const result of results) {
+        const id = String(result.module_id);
+        next.gauntletComplete[id] = true;
+        // An attempt still waiting to be saved is newer than the account's copy.
+        if (prev.gauntletPending[id]) continue;
+        next.gauntletScore[id] = result.score;
+        next.gauntletXpAwarded[id] = result.xp_awarded;
+      }
+      return next;
+    });
+  }, [saveGauntlet]);
 
   const loadFromServer = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -127,7 +203,13 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
     } catch {
       // Silently fail — offline or not logged in
     }
-  }, []);
+
+    try {
+      await syncGauntlets(session.user.id);
+    } catch {
+      // Unsaved results stay queued and are retried on the next load
+    }
+  }, [syncGauntlets]);
 
   useEffect(() => {
     loadFromServer();
@@ -200,8 +282,26 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
       gauntletXpAwarded: xpEarned > 0 ? { ...prev.gauntletXpAwarded, [moduleId]: true } : prev.gauntletXpAwarded,
       xpTotal: prev.xpTotal + xpEarned,
     }));
+
+    const save = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      const pending: PendingGauntlet = {
+        score,
+        passed: passed || !!progress.gauntletPending[moduleId]?.passed,
+        userId: session?.user.id ?? null,
+      };
+      setProgress(prev => ({
+        ...prev,
+        gauntletPending: { ...prev.gauntletPending, [moduleId]: pending },
+      }));
+      if (session) await saveGauntlet(moduleId, pending);
+    };
+    save().catch(() => {
+      // Stays queued and is retried on the next load
+    });
+
     return xpEarned;
-  }, [progress.gauntletXpAwarded]);
+  }, [progress.gauntletXpAwarded, progress.gauntletPending, saveGauntlet]);
 
   const saveDrillScore = useCallback((lessonId: string, correct: number, total: number) => {
     setProgress(prev => ({

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { CourseShell, Segments } from "@/components/razor/CourseShell";
-import { useCourseProgress } from "@/contexts/CourseProgressContext";
+import { GAUNTLET_PASS_SCORE, useCourseProgress } from "@/contexts/CourseProgressContext";
 import { getGauntletQuestions, modules, getNextLessonId, type WarzonePost } from "@/data/courseData";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { CardSteps, type StepKind } from "@/components/CardSteps";
@@ -104,7 +104,7 @@ const Gauntlet = () => {
 
   const post = questions[currentIndex];
 
-  const passed = correctCount >= 6;
+  const passed = correctCount >= GAUNTLET_PASS_SCORE;
 
   const handleNext = () => {
     if (currentIndex + 1 < questions.length) {
@@ -170,7 +170,7 @@ const Gauntlet = () => {
                 {passed && <p className="cs-soft">Module {moduleNum} complete</p>}
                 <h1 className="cs-name">{passed ? moduleData?.title : "Keep going"}</h1>
                 <p className="cs-lede">
-                  {passed ? "You passed the gauntlet." : `You need 6/${totalQuestions} to pass. Review the missed concepts and try again.`}{" "}
+                  {passed ? "You passed the gauntlet." : `You need ${GAUNTLET_PASS_SCORE}/${totalQuestions} to pass. Review the missed concepts and try again.`}{" "}
                   {describeTallies(correctCount, totalQuestions, judged)}
                 </p>
                 {results}

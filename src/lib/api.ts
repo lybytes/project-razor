@@ -220,6 +220,36 @@ export async function getProgress(): Promise<ProgressEntry[]> {
   return data || [];
 }
 
+// Gauntlet results
+export interface GauntletResult {
+  module_id: number;
+  score: number;
+  xp_awarded: boolean;
+}
+
+/* Saves the latest attempt. The database pays the XP in the same step, once per
+   module, so retrying is always safe. */
+export async function saveGauntletResult(moduleId: number, score: number, passed: boolean): Promise<void> {
+  await ensureUserProfile();
+  const { error } = await supabase.rpc("record_gauntlet_result", {
+    p_module_id: moduleId,
+    p_score: score,
+    p_passed: passed,
+  });
+  if (error) throw error;
+}
+
+export async function getGauntletResults(userId: string): Promise<GauntletResult[]> {
+  const { data, error } = await supabase
+    .from("gauntlet_results")
+    .select("module_id, score, xp_awarded")
+    .eq("user_id", userId);
+
+  if (error) throw error;
+
+  return data || [];
+}
+
 // User stats
 export interface UserStats {
   current_streak: number;
