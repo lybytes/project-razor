@@ -42,6 +42,8 @@ interface CourseProgressContextType {
   getLessonsComplete: (moduleNum: number) => number;
   resetProgress: () => void;
   loadFromServer: () => Promise<void>;
+  /** User id whose saved progress has finished loading (or failed to); null before that. */
+  loadedAccountId: string | null;
 }
 
 const CourseProgressContext = createContext<CourseProgressContextType | null>(null);
@@ -59,6 +61,8 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
       return DEFAULT_PROGRESS;
     }
   });
+
+  const [loadedAccountId, setLoadedAccountId] = useState<string | null>(null);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
@@ -111,6 +115,8 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
       }));
     } catch {
       // Silently fail — offline or not logged in
+    } finally {
+      setLoadedAccountId(session.user.id);
     }
   }, []);
 
@@ -259,6 +265,7 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
       getLessonsComplete,
       resetProgress,
       loadFromServer,
+      loadedAccountId,
     }}>
       {children}
     </CourseProgressContext.Provider>

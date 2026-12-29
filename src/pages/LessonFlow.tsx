@@ -27,12 +27,17 @@ const numberWord = (n: number) => NUMBER_WORDS[n] ?? String(n);
 const LessonFlow = () => {
   const { lessonId } = useParams<{ lessonId: string }>();
   const navigate = useNavigate();
-  const { progress, completeLesson, setLessonStage, saveDrillScore, saveWarzoneScore, isLessonUnlocked, getFurthestUnlockedLesson } = useCourseProgress();
-  const { hasSession, loading: authLoading } = useAuth();
+  const { progress, completeLesson, setLessonStage, saveDrillScore, saveWarzoneScore, isLessonUnlocked, getFurthestUnlockedLesson, loadedAccountId } = useCourseProgress();
+  const { user, hasSession, loading: authLoading } = useAuth();
 
   const lesson = getLessonData(lessonId || "");
 
   if (lesson && !isLessonUnlocked(lesson.id, hasSession)) {
+    // On a direct link or refresh, the session and saved progress arrive after
+    // the first render. Until they do, a lesson can look locked when it isn't.
+    if (authLoading || (hasSession && loadedAccountId !== user?.id)) {
+      return <p role="status" className="p-8 text-center">Loading your progress…</p>;
+    }
     return <Navigate to={`/train/lesson/${getFurthestUnlockedLesson(hasSession)}`} replace />;
   }
 
