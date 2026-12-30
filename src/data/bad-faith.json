@@ -31,19 +31,16 @@
     ],
     "refutation": [
       {
-        "title": "Refuse the frame",
-        "text": "Make clear you don't have to answer everything to be right.",
-        "comeback": "I'm not going to chase twenty points at once. Let's take the strongest one properly."
+        "text": "Don't try to answer everything.",
+        "comeback": "I'm not going to chase twenty points at once. Which one's your strongest?"
       },
       {
-        "title": "Pick one and go deep",
-        "text": "Choose the most load-bearing claim and dismantle it fully.",
-        "comeback": "Let's start with your central claim. Here's exactly why it doesn't hold — one thing at a time."
+        "text": "Pick one and answer it properly.",
+        "comeback": "Let's start with your main claim, and stay on it until we've settled it."
       },
       {
-        "title": "Name the tactic",
-        "text": "Point out the volume-over-substance strategy directly.",
-        "comeback": "Flooding the conversation with claims isn't an argument. Slow down and defend one."
+        "text": "Say what's happening.",
+        "comeback": "A long list of claims isn't an argument. Slow down and defend one."
       }
     ]
   },
@@ -79,19 +76,16 @@
     ],
     "refutation": [
       {
-        "title": "Lock the criteria first",
-        "text": "Get agreement on what would count as enough before providing it.",
-        "comeback": "Before I dig up more, tell me exactly what would change your mind — and let's hold to that."
+        "text": "Agree what counts as enough first.",
+        "comeback": "Before I find more, what exactly would change your mind? Let's stick to that."
       },
       {
-        "title": "Name the shift",
-        "text": "Point out the standard just moved.",
-        "comeback": "That's a new requirement. I met the one you actually set — has your view changed?"
+        "text": "Say when the standard moves.",
+        "comeback": "That's a new requirement. I met the one you set, so has your view changed?"
       },
       {
-        "title": "Hold the original bar",
-        "text": "Refuse to chase the retreating standard.",
-        "comeback": "I answered the question you asked. I'm not going to keep clearing a bar that keeps moving."
+        "text": "Stop chasing it.",
+        "comeback": "I answered the question you asked. I'm not going to keep going while the bar keeps moving."
       }
     ]
   },
@@ -127,19 +121,16 @@
     ],
     "refutation": [
       {
-        "title": "Answer once, then stop",
-        "text": "Give a single good-faith response and decline to continue.",
-        "comeback": "I've answered that. If you're genuinely curious, the information's there — I'm not doing this on loop."
+        "text": "Answer once, then stop.",
+        "comeback": "I've answered that. If you're curious, have a read of what I said, but I'm not going round again."
       },
       {
-        "title": "Name the pattern",
-        "text": "Call out that the questions aren't in good faith.",
-        "comeback": "This isn't a real inquiry — you're not engaging with anything I say. I'm going to leave it here."
+        "text": "Say what you're seeing.",
+        "comeback": "You keep asking, but you're not responding to anything I say. I'm going to leave it here."
       },
       {
-        "title": "Set a boundary",
-        "text": "State that you're disengaging, calmly.",
-        "comeback": "I don't owe an endless stream of citations. We're done here."
+        "text": "Leave calmly.",
+        "comeback": "I don't owe you an endless supply of sources. I'm done here."
       }
     ]
   },
@@ -247,19 +238,16 @@
     ],
     "refutation": [
       {
-        "title": "Grant the surface, split the depth",
-        "text": "Accept the shared feature, then name the difference.",
-        "comeback": "Sure, technically both are X — but they differ enormously in scale. Here's how."
+        "text": "Grant what's similar, then name the difference.",
+        "comeback": "Sure, they've got that in common. But one's far bigger than the other, and that matters."
       },
       {
-        "title": "Quantify the gap",
-        "text": "Make the difference in magnitude concrete.",
-        "comeback": "One caused minor inconvenience, the other real harm. Treating them as equal erases that."
+        "text": "Spell out the gap.",
+        "comeback": "One was a minor inconvenience. The other did real harm."
       },
       {
-        "title": "Reject the false balance",
-        "text": "Refuse to accept manufactured equivalence.",
-        "comeback": "These aren't comparable in the way you're implying, and lumping them together is the point."
+        "text": "Don't accept them as a pair.",
+        "comeback": "I don't think these are comparable, so let's take them one at a time."
       }
     ]
   },
@@ -295,19 +283,16 @@
     ],
     "refutation": [
       {
-        "title": "Anchor to the record",
-        "text": "Rely on external evidence rather than argued memory.",
+        "text": "Go back to the record.",
         "comeback": "I've got it in writing. Let's look at what was actually said."
       },
       {
-        "title": "Name the behaviour",
-        "text": "Identify the pattern of denial explicitly.",
-        "comeback": "You're telling me something I clearly experienced didn't happen. That's not something I'll accept."
+        "text": "Say what they're doing.",
+        "comeback": "You're telling me something didn't happen when I was there. I'm not going to accept that."
       },
       {
-        "title": "Seek outside perspective",
-        "text": "Corroborate with others and, if it's a pattern, get support.",
-        "comeback": "I trust what I saw, and others saw it too. I'm not going to argue about whether it was real."
+        "text": "Check with someone you trust. If it keeps happening, get support.",
+        "comeback": "I trust what I saw, and I'm not going to argue about whether it was real."
       }
     ]
   },
@@ -343,19 +328,16 @@
     ],
     "refutation": [
       {
-        "title": "Surface the hidden claim",
-        "text": "State plainly what the question is implying.",
-        "comeback": "It sounds like you're implying X. If so, say it directly and let's examine it."
+        "text": "Say the hidden claim out loud.",
+        "comeback": "It sounds like you're suggesting something. If so, say it directly and we can talk about it."
       },
       {
-        "title": "Assign the burden",
-        "text": "Point out that an implied claim still needs evidence.",
-        "comeback": "If you're suggesting something, that's a claim — what's your evidence for it?"
+        "text": "Ask for evidence.",
+        "comeback": "If that's what you're suggesting, it's a claim. What's your evidence?"
       },
       {
-        "title": "Answer, then test sincerity",
-        "text": "Give a real answer and see if they engage.",
-        "comeback": "Here's the actual answer to your question. Does that resolve it, or were you not really asking?"
+        "text": "Answer it, then see if they listen.",
+        "comeback": "Here's the answer to your question. Does that settle it, or weren't you really asking?"
       }
     ]
   },
@@ -391,19 +373,16 @@
     ],
     "refutation": [
       {
-        "title": "Pin the claim",
-        "text": "Ask them to commit to which version they're defending.",
-        "comeback": "Which are you actually arguing — the strong version or the mild one? Pick one."
+        "text": "Ask which version they mean.",
+        "comeback": "Which one are you arguing, the strong version or the mild one?"
       },
       {
-        "title": "Block the retreat and return",
-        "text": "Note when they shrink, and when they swing back.",
-        "comeback": "You retreated to the mild claim when challenged, but now you're back to the strong one."
+        "text": "Say when they switch.",
+        "comeback": "You went for the mild version when I pushed back, and now you're back to the strong one."
       },
       {
-        "title": "Separate the two",
-        "text": "Address each claim distinctly.",
-        "comeback": "The modest point is fine and I agree — but that's not the same as the bold claim, which I don't."
+        "text": "Answer the two separately.",
+        "comeback": "I agree with the modest point. That's not the same as the bold one, and I don't agree with that."
       }
     ]
   },
@@ -439,19 +418,16 @@
     ],
     "refutation": [
       {
-        "title": "Judge the advice on merit",
-        "text": "Evaluate whether the concern is actually sound.",
-        "comeback": "I'll take the point on its merits — but 'do less' isn't obviously good advice here."
+        "text": "Judge the advice on its merits.",
+        "comeback": "I'll take the point seriously, but I don't see how doing less would help."
       },
       {
-        "title": "Ask for their stake",
-        "text": "Probe where they actually stand.",
-        "comeback": "Genuinely, where do you stand on this? Because the advice keeps pointing one direction."
+        "text": "Ask where they stand.",
+        "comeback": "Where do you actually stand on this? Your advice keeps pointing one way."
       },
       {
-        "title": "Name the pattern",
-        "text": "Call out fake concern when it's persistent.",
-        "comeback": "Every suggestion you offer happens to weaken our position. I'm going to set the 'concern' aside."
+        "text": "If it keeps happening, say so.",
+        "comeback": "Everything you suggest would make our case weaker. I'm going to stop taking it as advice."
       }
     ]
   },
@@ -533,19 +509,16 @@
     ],
     "refutation": [
       {
-        "title": "Expose the structure",
-        "text": "Point out that no answer could ever count as innocence.",
-        "comeback": "You've set this up so nothing I say could clear me. That's not an argument, it's a trap."
+        "text": "Show there's no way out.",
+        "comeback": "You've set this up so nothing I say could clear me. That's a trap, not an argument."
       },
       {
-        "title": "Demand falsifiability",
-        "text": "Ask what would count as disproof.",
-        "comeback": "What response would you accept as me not being guilty? If there's none, the accusation is empty."
+        "text": "Ask what would clear you.",
+        "comeback": "What could I say that you'd accept? If there's nothing, the accusation doesn't mean much."
       },
       {
-        "title": "Return the burden",
-        "text": "Insist the accuser provide actual evidence.",
-        "comeback": "My denial isn't evidence. If you're making the charge, show something that actually supports it."
+        "text": "Ask for actual evidence.",
+        "comeback": "Me denying it isn't evidence that I did it. What have you got that is?"
       }
     ]
   },
@@ -581,19 +554,16 @@
     ],
     "refutation": [
       {
-        "title": "Acknowledge, then hold the line",
-        "text": "Note real feelings without dropping the issue.",
-        "comeback": "I don't want to upset you — and the original concern still needs addressing."
+        "text": "Acknowledge the feeling, then hold your point.",
+        "comeback": "I don't want to upset you. We still need to talk about what I raised."
       },
       {
-        "title": "Name the role-reversal",
-        "text": "Point out the roles have been flipped.",
-        "comeback": "We started with something you did, and now somehow I'm the problem. Let's go back."
+        "text": "Say when the roles have flipped.",
+        "comeback": "We started with something you did, and now I'm the problem. Let's go back."
       },
       {
-        "title": "Separate feelings from facts",
-        "text": "Distinguish being upset from being wronged.",
-        "comeback": "You can feel hurt and still be the one accountable here. Those are different things."
+        "text": "Separate being upset from being wronged.",
+        "comeback": "You can feel hurt and still be the one who needs to answer for this."
       }
     ]
   },
@@ -629,19 +599,16 @@
     ],
     "refutation": [
       {
-        "title": "Line up the parallel",
-        "text": "Present the equivalent case they ignored.",
-        "comeback": "You were furious here — but silent when your own side did the same. What changed?"
+        "text": "Bring up the matching case.",
+        "comeback": "You were furious about this one, but quiet when your own side did the same. What's different?"
       },
       {
-        "title": "Test the principle",
-        "text": "Ask whether the standard applies universally.",
-        "comeback": "If this is really about the principle, it should apply to everyone. Does it?"
+        "text": "Ask if the rule applies to everyone.",
+        "comeback": "If it's about the principle, it should apply to everyone. Does it?"
       },
       {
-        "title": "Separate the act from the actor",
-        "text": "Judge the action on consistent terms.",
-        "comeback": "Either the act is wrong regardless of who does it, or the outrage isn't about the act."
+        "text": "Judge the act, not who did it.",
+        "comeback": "Either it's wrong whoever does it, or this isn't really about what was done."
       }
     ]
   }

@@ -108,6 +108,7 @@ From the round 1 feedback spec, section G. British spelling.
 - Second person, contractions, short sentences. "They're dodging", not "the interlocutor deflects from the substantive claim".
 - Lead with the verdict, then one sentence of why. One idea per explanation.
 - Banned: "moreover", "furthermore", "it's worth noting", "the substance of the argument", stacked em dashes, and three-part lists added for rhythm.
+- "Ways to respond" is one line saying what to do, then something you could actually say. No title-plus-explanation.
 - Plain names first. User-facing stage names are Learn → Practice → In the Wild → Gauntlet; tactic titles are plain ("Attacking the Person", "You Do It Too") with the Latin in a small "also known as" line (`formalName` on the concept). No in-house acronyms (e.g. "BFBA") in user-facing text.
 - Internal identifiers (`drillQuestions`, `warzonePosts`, `drillScores`, `warzoneScores`, the `social-warzone` route) keep their old names on purpose: they are persisted in `localStorage` and guest migration, so renaming them would break saved progress.
 

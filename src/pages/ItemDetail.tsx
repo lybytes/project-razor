@@ -80,8 +80,7 @@ const conceptSections = (item: Concept): Section[] => [
       <div className="pg-replies">
         {item.refutation.map((point, i) => (
           <div key={i}>
-            <h3>{point.title || <InlineMarkdown text={point.text} />}</h3>
-            {point.title && <p><InlineMarkdown text={point.text} /></p>}
+            <h3><InlineMarkdown text={point.text} /></h3>
             <blockquote>&ldquo;<InlineMarkdown text={point.comeback} />&rdquo;</blockquote>
           </div>
         ))}

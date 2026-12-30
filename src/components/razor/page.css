@@ -69,7 +69,6 @@ a.pg-find:hover { border-color: #fff; color: #fff; }
 .pg-numbers strong { color: #fff; font-weight: 600; }
 .pg-examples { max-width: 44em; }
 .pg-replies { display: grid; gap: 32px; max-width: 40em; }
-.pg-replies p { margin-top: 6px; color: var(--text-2); font-size: 17px; }
 .pg-replies blockquote { margin-top: 12px; padding: 16px 20px; background: var(--raised); color: var(--text-2); font-size: 17px; }
 .pg-end { margin-top: 64px; padding: 28px 30px 30px; background: var(--raised); border: 1px solid var(--edge); }
 .pg-practise p { max-width: 36em; margin-bottom: 18px; color: var(--text-2); }
