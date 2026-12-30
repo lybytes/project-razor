@@ -28,7 +28,7 @@ VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ### Setting up Supabase
 
 1. Create a new project at [supabase.com](https://supabase.com)
-2. Run the migration in `supabase/migrations/20250101000000_initial_schema.sql` to set up the database tables
+2. Run every migration in `supabase/migrations/`, in filename order, to set up the database tables
 3. Copy your project URL and anon key from the Supabase dashboard
 4. Add them to your `.env` file (see `.env.example` for reference)
 5. For Vercel deployment, add these variables in your project settings under Environment Variables

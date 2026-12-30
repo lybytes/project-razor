@@ -29,9 +29,9 @@ export interface ConceptClip {
 }
 
 export interface ConceptRefutation {
-  /** Older library entries have a short title; course entries are a single line in `text`. */
-  title?: string;
+  /** What to do, in one line. Don't add a second line explaining it. */
   text: string;
+  /** Something you could actually say. */
   comeback: string;
 }
 

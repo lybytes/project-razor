@@ -81,7 +81,7 @@ export function identifyUser(userId: string) {
 export type AnalyticsEvent =
   | { name: "lesson_started"; props: { lesson_id: string } }
   | { name: "lesson_1_1_completed"; props?: Record<string, never> }
-  | { name: "signup_wall_shown"; props: { lesson_id: string } }
+  | { name: "signup_prompt_shown"; props: { lesson_id: string } }
   | { name: "signup_started"; props?: Record<string, never> }
   | { name: "signup_completed"; props?: Record<string, never> }
   | { name: "anon_progress_migrated"; props: { lesson_count: number } };

@@ -1,25 +1,20 @@
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useRef, Fragment, type ReactNode } from "react";
 import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { Navigation } from "@/components/Navigation";
+import { CourseLoading, CourseShell, Segments } from "@/components/razor/CourseShell";
 import { useCourseProgress } from "@/contexts/CourseProgressContext";
-import { getLessonData, getLessonConcepts, getNextLessonId, getModuleIdFromLesson, getGauntletQuestions, modules, FREE_LESSON_ID, LESSON_MINUTES_ESTIMATE, type DrillQuestion, type WarzonePost } from "@/data/courseData";
-import { Button } from "@/components/ui/button";
+import { getLessonData, getLessonConcepts, getNextLessonId, getModuleIdFromLesson, getGauntletQuestions, modules, FIRST_LESSON_ID, LESSON_MINUTES_ESTIMATE, type DrillQuestion, type WarzonePost } from "@/data/courseData";
 import { ConceptExampleCard } from "@/components/ConceptExampleCard";
 import { ConceptClipCard } from "@/components/ConceptClipCard";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
-import { Check, ChevronRight, ChevronLeft, BookOpen, Target, Swords, BarChart3, Trophy, Clock } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { Check } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { setPostAuthRedirect } from "@/lib/postAuthRedirect";
 import { CardSteps, type StepKind } from "@/components/CardSteps";
 import { PostHeader, PostCounter } from "@/components/PostCard";
 import { EMPTY_TALLY, addToTally, describeTallies, type JudgedTally } from "@/lib/judgement";
 
-const easeOut = [0.23, 1, 0.32, 1] as const;
-
 const STAGES = ["Learn", "Practice", "In the Wild", "Summary"];
-const STAGE_ICONS = [BookOpen, Target, Swords, BarChart3];
 const LEARN_CARD_KINDS = ["hook", "name", "spot", "examples", "respond"] as const;
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const numberWord = (n: number) => NUMBER_WORDS[n] ?? String(n);
@@ -27,23 +22,30 @@ const numberWord = (n: number) => NUMBER_WORDS[n] ?? String(n);
 const LessonFlow = () => {
   const { lessonId } = useParams<{ lessonId: string }>();
   const navigate = useNavigate();
-  const { progress, completeLesson, setLessonStage, saveDrillScore, saveWarzoneScore, isLessonUnlocked, getFurthestUnlockedLesson } = useCourseProgress();
+  const { progress, accountProgressLoaded, completeLesson, setLessonStage, saveDrillScore, saveWarzoneScore, isLessonUnlocked, getFurthestUnlockedLesson } = useCourseProgress();
   const { hasSession, loading: authLoading } = useAuth();
 
   const lesson = getLessonData(lessonId || "");
 
-  if (lesson && !isLessonUnlocked(lesson.id, hasSession)) {
-    return <Navigate to={`/train/lesson/${getFurthestUnlockedLesson(hasSession)}`} replace />;
+  if (lesson && !isLessonUnlocked(lesson.id)) {
+    // Don't call it locked until the login and saved progress have loaded, or a
+    // refresh would send signed-in learners back to an earlier lesson.
+    if (authLoading || (hasSession && !accountProgressLoaded)) return <CourseLoading />;
+    return <Navigate to={`/train/lesson/${getFurthestUnlockedLesson()}`} replace />;
   }
 
   if (!lesson) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-foreground text-lg">Lesson not found.</p>
-          <Button asChild className="mt-4"><Link to="/train">Back to Course</Link></Button>
-        </div>
-      </div>
+      <CourseShell>
+        <main className="cs-page">
+          <div className="cs-app is-solo">
+            <div className="cs-main">
+              <h1>Lesson not found.</h1>
+              <div className="cs-actions"><Link className="rz-btn" to="/train">Back to Course</Link></div>
+            </div>
+          </div>
+        </main>
+      </CourseShell>
     );
   }
 
@@ -74,12 +76,12 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
   // XP and saved scores stay keyed to step 1, so progress storage and guest
   // migration are untouched.
   const [judged, setJudged] = useState<JudgedTally>(EMPTY_TALLY);
-  const [learnDirection, setLearnDirection] = useState(1);
   // Only one example explanation open at a time; closed again on each new card.
   const [openExample, setOpenExample] = useState<number | null>(null);
   useEffect(() => setOpenExample(null), [learnCardIndex]);
   const [previewDone, setPreviewDone] = useState(false);
-  const contentRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const hasMoved = useRef(false);
   const lessonStartTracked = useRef(false);
 
   // Every lesson opens with one intro card (welcome, the tactics it covers,
@@ -87,7 +89,7 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
   // auth to resolve so guest-only copy doesn't flash for signed-in users.
   const showPreview = !previewDone;
   const lessonBegun = !authLoading && previewDone;
-  const isFreeLessonForGuest = lesson.id === FREE_LESSON_ID && !hasSession;
+  const isFirstLessonForGuest = lesson.id === FIRST_LESSON_ID && !hasSession;
 
   // A lesson begins once per mount (the key on LessonFlowInner is the lesson
   // id, so navigating to a different lesson remounts and fires again): when
@@ -99,6 +101,11 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
   }, [lessonBegun, lesson.id]);
 
   useEffect(() => {
+    // Leave the page where it is on arrival, so the site header stays in view.
+    if (!hasMoved.current) {
+      hasMoved.current = true;
+      return;
+    }
     if (!contentRef.current) return;
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     contentRef.current.scrollIntoView({ block: "start", behavior: prefersReducedMotion ? "auto" : "smooth" });
@@ -175,365 +182,236 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
     advanceStage(3);
   };
 
+  // Position within the current stage, for the segment bar.
+  const position =
+    !lessonBegun ? null
+    : stage === 0 && !isTransitionCard ? { current: learnCardIndex, total: learnCards.length }
+    : stage === 1 && drillIndex >= 0 ? { current: drillIndex, total: lesson.drillQuestions.length }
+    : stage === 2 && warzoneIndex >= 0 ? { current: warzoneIndex, total: lesson.warzonePosts.length }
+    : null;
+
   // ===== RENDER =====
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
-
-      <main ref={contentRef} className="container mx-auto px-4 py-6 sm:py-10 max-w-2xl scroll-mt-24">
-        {/* Stage Indicator */}
-        <div className="flex items-center justify-center gap-1.5 sm:gap-3 mb-6 sm:mb-10">
-          {STAGES.map((s, i) => {
-            const Icon = STAGE_ICONS[i];
-            const isActive = i === stage;
-            const isCompleted = i < stage;
-            return (
-              <div key={s} className="flex items-center gap-2">
-                <div className="relative flex items-center gap-1.5 h-8 px-3 sm:px-4 rounded-full text-xs font-semibold border border-transparent">
-                  {isActive && (
-                    <motion.div
-                      layoutId="stage-pill"
-                      className="absolute inset-0 rounded-full bg-primary/15 border border-primary/20"
-                      initial={false}
-                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                    />
-                  )}
-                  <Icon className={`w-3.5 h-3.5 relative z-10 ${isActive ? "text-primary" : isCompleted ? "text-success" : "text-muted-foreground"}`} />
-                  <span className={`hidden sm:inline relative z-10 ${isActive ? "text-primary" : isCompleted ? "text-success" : "text-muted-foreground"}`}>
-                    {s}
-                  </span>
-                </div>
-                {i < STAGES.length - 1 && (
-                  <motion.div
-                    className="h-px"
-                    initial={false}
-                    animate={{
-                      width: i < stage ? 24 : 16,
-                      backgroundColor: i < stage ? "hsl(var(--success) / 0.5)" : "hsl(var(--border))",
-                    }}
-                    transition={{ duration: 0.3, ease: easeOut }}
-                  />
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <AnimatePresence mode="wait">
-        {/* LESSON INTRO */}
-        {showPreview && !authLoading && (
-          <motion.div
-            key="preview"
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -24, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: easeOut }}
-            className="rounded-xl border border-border bg-card p-6 sm:p-10"
-          >
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-2">
-              Lesson {lesson.id.replace("-", ".")} · {lesson.title}
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 tracking-tight">
-              {lesson.id === FREE_LESSON_ID ? "Welcome to your first lesson!" : "Welcome back!"}
-            </h1>
-            <p className="text-base sm:text-lg text-foreground/80 leading-relaxed mb-5">
-              {lesson.id === FREE_LESSON_ID
-                ? `In this lesson you'll learn ${numberWord(concepts.length)} common ${conceptNoun}. Here's what's coming up:`
-                : `In this lesson you'll pick up ${numberWord(concepts.length)} new ${conceptNoun}. Here's what's coming up:`}
-            </p>
-            <ul className="space-y-3 mb-6">
-              {concepts.map(c => (
-                <li key={c.slug} className="flex gap-3">
-                  <Check className="w-4 h-4 text-primary mt-1 shrink-0" />
-                  <span className="text-base text-foreground/90 leading-relaxed">
-                    <span className="font-semibold text-foreground">{c.name}.</span> <InlineMarkdown text={c.oneLiner} />
-                  </span>
+    <CourseShell>
+      <main className="cs-page is-lesson">
+        <div className="cs-app" ref={contentRef}>
+          <div className="rz-side">
+            <p>Lesson {lesson.id.replace("-", ".")}</p>
+            <p className="rz-side-title">{lesson.title}</p>
+            <ol aria-label="Lesson stages">
+              {STAGES.map((s, i) => (
+                <li key={s} aria-current={i === stage ? "step" : undefined}>
+                  {s}
+                  {i < stage && <Check role="img" aria-label="Done" />}
                 </li>
               ))}
-            </ul>
-            <p className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
-              <Clock className="w-4 h-4" /> About {LESSON_MINUTES_ESTIMATE} minutes
-            </p>
-            {isFreeLessonForGuest && (
-              <p className="text-sm text-muted-foreground">No sign-up required.</p>
+            </ol>
+          </div>
+
+          <div className="cs-main">
+            {position && <Segments {...position} />}
+
+            {/* LESSON INTRO */}
+            {showPreview && !authLoading && (
+              <div className="cs-screen cs-in" key="preview">
+                <h1>{lesson.id === FIRST_LESSON_ID ? "Welcome to your first lesson!" : "Welcome back!"}</h1>
+                <p className="cs-lede">
+                  {lesson.id === FIRST_LESSON_ID
+                    ? `In this lesson you'll learn ${numberWord(concepts.length)} common ${conceptNoun}. Here's what's coming up:`
+                    : `In this lesson you'll pick up ${numberWord(concepts.length)} new ${conceptNoun}. Here's what's coming up:`}
+                </p>
+                <dl className="cs-coming">
+                  {concepts.map(c => (
+                    <div key={c.slug}>
+                      <dt>{c.name}</dt>
+                      <dd><InlineMarkdown text={c.oneLiner} /></dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="cs-foot is-intro">
+                  <p className="cs-small">
+                    About {LESSON_MINUTES_ESTIMATE} minutes.{isFirstLessonForGuest && " No sign-up required."}
+                  </p>
+                  <button type="button" className="rz-btn rz-btn-solid" onClick={() => setPreviewDone(true)}>Let&apos;s go</button>
+                </div>
+              </div>
             )}
-            <Button size="lg" className="w-full sm:w-auto mt-6 sm:mt-8" onClick={() => setPreviewDone(true)}>
-              Let&apos;s go <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          </motion.div>
-        )}
 
-        {/* STAGE 0: LEARN */}
-        {lessonBegun && stage === 0 && (
-          <motion.div
-            key="learn"
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -24, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: easeOut }}
-          >
-            <AnimatePresence mode="wait">
-              {isTransitionCard ? (
-                <motion.div
-                  key="transition"
-                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -16, scale: 0.98 }}
-                  transition={{ duration: 0.3, ease: easeOut }}
-                  className="text-center py-10 sm:py-16 rounded-xl border border-border bg-card p-6 sm:p-10"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-3">Up next</p>
-                  <p className="text-xl sm:text-2xl font-bold text-foreground mb-3">Practice</p>
-                  <p className="text-base sm:text-lg text-muted-foreground max-w-md mx-auto">
-                    Spot the move in a few quick scenarios. You&apos;ll see why after each one.
-                  </p>
-                  <Button size="lg" onClick={() => advanceStage(1)} className="mt-6 sm:mt-8">
-                    Start Practice <ChevronRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </motion.div>
-              ) : currentConcept && (
-                <motion.div
-                  key={learnCardIndex}
-                  initial={{ opacity: 0, y: learnDirection * 16, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: learnDirection * -16, scale: 0.98 }}
-                  transition={{ duration: 0.3, ease: easeOut }}
-                  className="min-h-[360px] sm:min-h-[420px] flex flex-col rounded-xl border border-border bg-card p-5 sm:p-8"
-                >
-                  {currentCardKind === "hook" && (
-                    <div className="flex-1 flex flex-col items-center justify-center text-center px-2 sm:px-4">
-                      <p className="text-xl sm:text-2xl md:text-3xl text-foreground font-medium italic leading-relaxed max-w-lg">
-                        &ldquo;{currentConcept.hook}&rdquo;
-                      </p>
-                      <p className="text-muted-foreground mt-8 text-base">What&apos;s wrong with this argument?</p>
-                    </div>
-                  )}
+            {/* STAGE 0: LEARN */}
+            {lessonBegun && stage === 0 && isTransitionCard && (
+              <UpNext title="Practice" action="Start Practice" onGo={() => advanceStage(1)}>
+                Spot the move in a few quick scenarios. You&apos;ll see why after each one.
+              </UpNext>
+            )}
 
-                  {currentCardKind === "name" && (
-                    <div className="flex-1 flex flex-col items-center justify-center text-center px-2 sm:px-4">
-                      <span className="inline-flex h-7 items-center px-4 rounded-full text-xs font-semibold bg-primary/15 text-primary mb-4 sm:mb-5">
-                        {currentConcept.category}
-                      </span>
-                      <h2 className={`text-3xl sm:text-4xl md:text-5xl font-bold text-foreground tracking-tight ${currentConcept.formalName ? "mb-2" : "mb-4 sm:mb-5"}`}>{currentConcept.name}</h2>
-                      {currentConcept.formalName && (
-                        <p className="text-sm text-muted-foreground mb-4 sm:mb-5">Also known as {currentConcept.formalName}</p>
-                      )}
-                      <p className="text-base sm:text-lg md:text-xl text-foreground/80 max-w-md leading-relaxed"><InlineMarkdown text={currentConcept.oneLiner} /></p>
-                    </div>
-                  )}
-
-                  {currentCardKind === "spot" && (
-                    <div className="flex-1">
-                      <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-4 sm:mb-6">How to spot it</h3>
-                      <div className="space-y-4">
-                        {currentConcept.deepDive.split("\n\n").map((para, i) => (
-                          <p key={i} className="text-base sm:text-lg text-foreground/85 leading-relaxed [&_strong]:text-primary"><InlineMarkdown text={para} /></p>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {currentCardKind === "clip" && currentConcept.clip && (
-                    <ConceptClipCard clip={currentConcept.clip} />
-                  )}
-
-                  {currentCardKind === "exception" && currentConcept.exception && (
-                    <div className="flex-1">
-                      <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-4 sm:mb-6">But!</h3>
-                      <div className="space-y-4">
-                        {currentConcept.exception.split("\n\n").map((para, i) => (
-                          <p key={i} className="text-base sm:text-lg text-foreground/85 leading-relaxed [&_strong]:text-primary"><InlineMarkdown text={para} /></p>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {currentCardKind === "examples" && (
-                    <div className="flex-1">
-                      <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-4 sm:mb-6">Examples</h3>
-                      <div className="divide-y divide-border/60">
-                        {currentConcept.examples.map((example, i) => (
-                          <ConceptExampleCard
-                            key={i}
-                            example={example}
-                            index={i}
-                            collapsible
-                            open={openExample === i}
-                            onToggle={() => setOpenExample(prev => (prev === i ? null : i))}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {currentCardKind === "respond" && (
-                    <div className="flex-1">
-                      <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-4 sm:mb-6">Ways to Respond</h3>
-                      <ol className="space-y-6">
-                        {currentConcept.refutation.map((strategy, i) => (
-                          <li key={i} className="flex gap-3">
-                            <span className="text-sm font-bold text-primary w-5 shrink-0 pt-1">{i + 1}</span>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-base sm:text-lg font-semibold text-foreground leading-relaxed">
-                                <InlineMarkdown text={strategy.text} />
-                              </p>
-                              <p className="mt-2 border-l-2 border-primary/50 pl-4 text-base text-foreground/80 italic leading-relaxed">
-                                &ldquo;<InlineMarkdown text={strategy.comeback} />&rdquo;
-                              </p>
-                            </div>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  )}
-
-                  <div className="mt-6 sm:mt-8 flex justify-between items-center pt-4 border-t border-border/50">
-                    <div className="flex items-center gap-3">
-                      {learnCardIndex > 0 && (
-                        <Button variant="ghost" size="sm" onClick={() => { setLearnDirection(-1); setLearnCardIndex(learnCardIndex - 1); }}>
-                          <ChevronLeft className="w-4 h-4 mr-1" /> Back
-                        </Button>
-                      )}
-                      <span className="text-xs text-muted-foreground">
-                        {currentConceptIndex + 1}/{concepts.length} concepts
-                      </span>
-                    </div>
-                    <Button onClick={() => { setLearnDirection(1); setLearnCardIndex(learnCardIndex + 1); }}>
-                      Continue <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
+            {lessonBegun && stage === 0 && currentConcept && (
+              <div className="cs-screen cs-in" key={`learn-${learnCardIndex}`}>
+                {currentCardKind === "hook" && (
+                  <div className="cs-centre">
+                    <p className="cs-quote">&ldquo;{currentConcept.hook}&rdquo;</p>
+                    <p className="cs-lede">What&apos;s wrong with this argument?</p>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        )}
+                )}
 
-        {/* STAGE 1: DRILL */}
-        {lessonBegun && stage === 1 && (
-          <motion.div
-            key="drill"
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -24, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: easeOut }}
-          >
-            <AnimatePresence mode="wait">
-              {drillIndex === -1 ? (
-                <motion.div
-                  key="drill-done"
-                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -16, scale: 0.98 }}
-                  transition={{ duration: 0.3, ease: easeOut }}
-                  className="text-center py-10 sm:py-16 rounded-xl border border-border bg-card p-6 sm:p-10"
-                >
-                  <p className="text-sm text-muted-foreground mb-6">
-                    Practice: {drillCorrect}/{lesson.drillQuestions.length} moves spotted
-                  </p>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-3">Up next</p>
-                  <p className="text-xl sm:text-2xl font-bold text-foreground mb-3">In the Wild</p>
-                  <p className="text-base sm:text-lg text-muted-foreground max-w-md mx-auto mb-6 sm:mb-8">
-                    Posts like the ones you&apos;d see online. They&apos;re messier than Practice, so read the context first, then name the move.
-                  </p>
-                  <Button size="lg" onClick={() => advanceStage(2)}>
-                    Go to In the Wild <ChevronRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key={drillIndex}
-                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -16, scale: 0.98 }}
-                  transition={{ duration: 0.3, ease: easeOut }}
-                >
-                  <DrillView
-                    question={lesson.drillQuestions[drillIndex]}
-                    index={drillIndex}
-                    total={lesson.drillQuestions.length}
-                    onResult={handleDrillResult}
-                    onNext={handleDrillNext}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        )}
+                {currentCardKind === "name" && (
+                  <div className="cs-centre">
+                    <p className="cs-soft">{currentConcept.category}</p>
+                    <h2 className="cs-name">{currentConcept.name}</h2>
+                    {currentConcept.formalName && <p className="cs-small">Also known as {currentConcept.formalName}</p>}
+                    <p className="cs-lede"><InlineMarkdown text={currentConcept.oneLiner} /></p>
+                  </div>
+                )}
 
-        {/* STAGE 2: WARZONE */}
-        {lessonBegun && stage === 2 && (
-          <motion.div
-            key="warzone"
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -24, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: easeOut }}
-          >
-            <AnimatePresence mode="wait">
-              {warzoneIndex === -1 ? (
-                <motion.div
-                  key="warzone-done"
-                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -16, scale: 0.98 }}
-                  transition={{ duration: 0.3, ease: easeOut }}
-                  className="text-center py-10 sm:py-16 rounded-xl border border-border bg-card p-6 sm:p-10"
-                >
-                  <p className="text-xl sm:text-2xl font-bold text-foreground mb-3">In the Wild done.</p>
-                  <p className="text-lg text-muted-foreground mb-2">
-                    {warzoneCorrect}/{lesson.warzonePosts.length} moves spotted
-                  </p>
-                  <p className="text-muted-foreground mb-6">That&apos;s the lesson. Here&apos;s how you did.</p>
-                  <Button size="lg" onClick={finishLesson}>
-                    See Lesson Summary <ChevronRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key={warzoneIndex}
-                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -16, scale: 0.98 }}
-                  transition={{ duration: 0.3, ease: easeOut }}
-                >
-                  <WarzoneView
-                    post={lesson.warzonePosts[warzoneIndex]}
-                    index={warzoneIndex}
-                    total={lesson.warzonePosts.length}
-                    onResult={handleWarzoneResult}
-                    onNext={handleWarzoneNext}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        )}
+                {currentCardKind === "spot" && (
+                  <>
+                    <h2>How to spot it</h2>
+                    <Paragraphs text={currentConcept.deepDive} />
+                  </>
+                )}
 
-        {/* STAGE 3: SUMMARY */}
-        {lessonBegun && stage === 3 && (
-          <motion.div
-            key="summary"
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -24, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: easeOut }}
-          >
-            <SummaryView
-              lesson={lesson}
-              hasSession={hasSession}
-              drillScore={progress.drillScores[lesson.id]}
-              warzoneScore={progress.warzoneScores[lesson.id]}
-              judged={judged}
-              wasAlreadyComplete={wasAlreadyComplete}
-              navigate={navigate}
-            />
-          </motion.div>
-        )}
-        </AnimatePresence>
+                {currentCardKind === "clip" && currentConcept.clip && <ConceptClipCard clip={currentConcept.clip} />}
+
+                {currentCardKind === "exception" && currentConcept.exception && (
+                  <>
+                    <h2>But!</h2>
+                    <Paragraphs text={currentConcept.exception} />
+                  </>
+                )}
+
+                {currentCardKind === "examples" && (
+                  <>
+                    <h2>Examples</h2>
+                    <div className="cs-examples divide-y divide-border">
+                      {currentConcept.examples.map((example, i) => (
+                        <ConceptExampleCard
+                          key={i}
+                          example={example}
+                          index={i}
+                          collapsible
+                          open={openExample === i}
+                          onToggle={() => setOpenExample(prev => (prev === i ? null : i))}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {currentCardKind === "respond" && (
+                  <>
+                    <h2>Ways to Respond</h2>
+                    <ol className="cs-replies">
+                      {currentConcept.refutation.map((strategy, i) => (
+                        <li key={i}>
+                          <p><InlineMarkdown text={strategy.text} /></p>
+                          <blockquote>&ldquo;<InlineMarkdown text={strategy.comeback} />&rdquo;</blockquote>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                )}
+
+                <div className="cs-foot">
+                  <div>
+                    {learnCardIndex > 0 && (
+                      <button type="button" className="rz-textlink" onClick={() => setLearnCardIndex(learnCardIndex - 1)}>Back</button>
+                    )}
+                    <span className="cs-small">{currentConceptIndex + 1}/{concepts.length} concepts</span>
+                  </div>
+                  <button type="button" className="rz-btn" onClick={() => setLearnCardIndex(learnCardIndex + 1)}>Continue</button>
+                </div>
+              </div>
+            )}
+
+            {/* STAGE 1: PRACTICE */}
+            {lessonBegun && stage === 1 && (drillIndex === -1 ? (
+              <UpNext
+                title="In the Wild"
+                action="Go to In the Wild"
+                onGo={() => advanceStage(2)}
+                score={`Practice: ${drillCorrect}/${lesson.drillQuestions.length} moves spotted`}
+              >
+                Posts like the ones you&apos;d see online. They&apos;re messier than Practice, so read the context first, then name the move.
+              </UpNext>
+            ) : (
+              <DrillView
+                key={`drill-${drillIndex}`}
+                question={lesson.drillQuestions[drillIndex]}
+                index={drillIndex}
+                total={lesson.drillQuestions.length}
+                onResult={handleDrillResult}
+                onNext={handleDrillNext}
+              />
+            ))}
+
+            {/* STAGE 2: IN THE WILD */}
+            {lessonBegun && stage === 2 && (warzoneIndex === -1 ? (
+              <div className="cs-screen cs-in" key="warzone-done">
+                <div className="cs-centre">
+                  <h2>In the Wild done.</h2>
+                  <p className="cs-lede">
+                    {warzoneCorrect}/{lesson.warzonePosts.length} moves spotted. That&apos;s the lesson. Here&apos;s how you did.
+                  </p>
+                </div>
+                <div className="cs-foot is-single">
+                  <button type="button" className="rz-btn rz-btn-solid" onClick={finishLesson}>See Lesson Summary</button>
+                </div>
+              </div>
+            ) : (
+              <WarzoneView
+                key={`wild-${warzoneIndex}`}
+                post={lesson.warzonePosts[warzoneIndex]}
+                index={warzoneIndex}
+                total={lesson.warzonePosts.length}
+                onResult={handleWarzoneResult}
+                onNext={handleWarzoneNext}
+              />
+            ))}
+
+            {/* STAGE 3: SUMMARY */}
+            {lessonBegun && stage === 3 && (
+              <SummaryView
+                lesson={lesson}
+                hasSession={hasSession}
+                drillScore={progress.drillScores[lesson.id]}
+                warzoneScore={progress.warzoneScores[lesson.id]}
+                judged={judged}
+                wasAlreadyComplete={wasAlreadyComplete}
+                navigate={navigate}
+              />
+            )}
+          </div>
+        </div>
       </main>
-    </div>
+    </CourseShell>
   );
 };
+
+const Paragraphs = ({ text }: { text: string }) => (
+  <div className="cs-prose">
+    {text.split("\n\n").map((para, i) => <p key={i}><InlineMarkdown text={para} /></p>)}
+  </div>
+);
+
+/* The pause between stages. */
+const UpNext = ({ title, action, score, onGo, children }: {
+  title: string;
+  action: string;
+  score?: string;
+  onGo: () => void;
+  children: ReactNode;
+}) => (
+  <div className="cs-screen cs-in">
+    {score && <p className="cs-soft">{score}</p>}
+    <div className="cs-centre">
+      <p className="cs-soft">Up next</p>
+      <h2 className="cs-name">{title}</h2>
+      <p className="cs-lede">{children}</p>
+    </div>
+    <div className="cs-foot is-single">
+      <button type="button" className="rz-btn rz-btn-solid" onClick={onGo}>{action}</button>
+    </div>
+  </div>
+);
 
 // ===== DRILL COMPONENT =====
 
@@ -546,25 +424,21 @@ const DrillView = ({ question, index, total, onResult, onNext }: {
 }) => {
   const scenarioId = `drill-scenario-${index}`;
   return (
-    <div className="rounded-xl border border-border bg-card p-5 sm:p-8">
-      <p className="text-sm text-muted-foreground mb-6">Question {index + 1} of {total}</p>
+    <div className="cs-screen cs-in">
+      <p className="cs-source">Question {index + 1} of {total}</p>
 
-      <div
-        role="region"
-        aria-labelledby={scenarioId}
-        className="rounded-xl bg-muted/30 border border-border p-4 sm:p-6 mb-4 sm:mb-6"
-      >
+      <div role="region" aria-labelledby={scenarioId}>
         {question.dialogue?.length ? (
-          <div id={scenarioId} className="space-y-2">
+          <dl id={scenarioId} className="rz-talk">
             {question.dialogue.map((d, i) => (
-              <p key={i} className="text-foreground text-sm sm:text-base leading-relaxed">
-                <span className="font-semibold text-muted-foreground">{d.speaker}:</span>{" "}
-                <InlineMarkdown text={d.line} />
-              </p>
+              <Fragment key={i}>
+                <dt>{d.speaker}</dt>
+                <dd>&ldquo;<InlineMarkdown text={d.line} />&rdquo;</dd>
+              </Fragment>
             ))}
-          </div>
+          </dl>
         ) : (
-          <p id={scenarioId} className="text-foreground font-medium text-sm sm:text-base leading-relaxed italic">&ldquo;<InlineMarkdown text={question.scenario} />&rdquo;</p>
+          <p id={scenarioId} className="cs-scenario">&ldquo;<InlineMarkdown text={question.scenario} />&rdquo;</p>
         )}
       </div>
 
@@ -588,8 +462,8 @@ const WarzoneView = ({ post, index, total, onResult, onNext }: {
   onResult: (step: StepKind, correct: boolean) => void;
   onNext: () => void;
 }) => (
-  <div className="rounded-xl border border-border bg-card p-5 sm:p-8">
-    <p className="text-sm text-muted-foreground mb-6">Post {index + 1} of {total}</p>
+  <div className="cs-screen cs-in">
+    <p className="cs-source">Post {index + 1} of {total}</p>
     <PostHeader post={post} />
     <CardSteps
       key={post.id}
@@ -622,20 +496,18 @@ const SummaryView = ({ lesson, hasSession, drillScore, warzoneScore, judged, was
   const gauntletComplete = !!progress.gauntletComplete[String(moduleId)];
   const nextLessonId = getNextLessonId(lesson.id);
   const gauntletPending = moduleLessonsComplete && hasGauntlet && !gauntletComplete;
-  const goToNextLesson = nextLessonId && hasSession && !gauntletPending;
+  const goToNextLesson = nextLessonId && !gauntletPending;
 
   const totalCorrect = (drillScore?.correct || 0) + (warzoneScore?.correct || 0);
   const totalQuestions = (drillScore?.total || 0) + (warzoneScore?.total || 0);
   const scorePercent = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
   const xpEarned = wasAlreadyComplete ? 0 : 50 + (scorePercent >= 80 ? 10 : 0);
 
-  const wallVisible = !hasSession && !!nextLessonId;
-
   useEffect(() => {
-    if (wallVisible) {
-      track({ name: "signup_wall_shown", props: { lesson_id: lesson.id } });
+    if (!hasSession) {
+      track({ name: "signup_prompt_shown", props: { lesson_id: lesson.id } });
     }
-  }, [wallVisible, lesson.id]);
+  }, [hasSession, lesson.id]);
 
   const handleCreateAccount = () => {
     // Send the learner straight into the signup form, and after they authenticate
@@ -647,82 +519,47 @@ const SummaryView = ({ lesson, hasSession, drillScore, warzoneScore, judged, was
   };
 
   return (
-    <div className="animate-fade-up text-center py-6 sm:py-10 rounded-xl border border-border bg-card p-5 sm:p-8">
-      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-success/15 flex items-center justify-center mx-auto mb-4 sm:mb-6">
-        <Check className="w-7 h-7 sm:w-8 sm:h-8 text-success" />
-      </div>
-      <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6 tracking-tight">Lesson Complete!</h2>
+    <div className="cs-screen cs-in">
+      <h1>Lesson Complete!</h1>
+      {totalQuestions > 0 && <p className="cs-lede">{describeTallies(totalCorrect, totalQuestions, judged)}</p>}
 
-      <div className="bg-card/60 border border-border/50 rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 text-left max-w-md mx-auto">
-        <p className="text-sm text-muted-foreground mb-3 font-medium">Concepts learned:</p>
-        <ul className="space-y-2">
-          {lesson.concepts.map(c => (
-            <li key={c} className="flex items-center gap-2 text-foreground text-sm">
-              <Check className="w-4 h-4 text-success" /> {c}
-            </li>
-          ))}
-        </ul>
+      <dl className="cs-stats">
+        {drillScore && <div><dt>Practice moves spotted</dt><dd>{drillScore.correct}/{drillScore.total}</dd></div>}
+        {warzoneScore && <div><dt>In the Wild moves spotted</dt><dd>{warzoneScore.correct}/{warzoneScore.total}</dd></div>}
+        {xpEarned > 0 && <div><dt>XP earned</dt><dd>+{xpEarned}</dd></div>}
+      </dl>
 
-        <div className="border-t border-border/50 mt-4 pt-4 space-y-2">
-          {totalQuestions > 0 && (
-            <p className="text-sm text-foreground font-medium mb-3">{describeTallies(totalCorrect, totalQuestions, judged)}</p>
-          )}
-          {drillScore && (
-            <p className="text-sm text-muted-foreground">Practice: <span className="text-foreground font-medium">{drillScore.correct}/{drillScore.total}</span> moves spotted</p>
-          )}
-          {warzoneScore && (
-            <p className="text-sm text-muted-foreground">In the Wild: <span className="text-foreground font-medium">{warzoneScore.correct}/{warzoneScore.total}</span> moves spotted</p>
-          )}
-          {xpEarned > 0 && (
-            <p className="text-sm text-primary font-medium">+{xpEarned} XP earned</p>
-          )}
-        </div>
-      </div>
+      <p className="cs-soft">Concepts learned:</p>
+      <ul className="cs-list">
+        {lesson.concepts.map(c => <li key={c}>{c}</li>)}
+      </ul>
 
-      {!hasSession && nextLessonId && (
-        <div className="bg-primary/10 border border-primary/30 rounded-xl p-5 sm:p-6 mb-4 sm:mb-6 max-w-md mx-auto text-left">
-          <p className="text-foreground font-semibold mb-1">
-            You&apos;ve just learned {lesson.concepts.length} new tactic{lesson.concepts.length > 1 ? "s" : ""}.
-          </p>
-          <p className="text-sm text-muted-foreground mb-4">
-            Create a free account to unlock the rest of the course — your progress and XP from this lesson carry over.
-          </p>
-          <Button className="w-full" onClick={handleCreateAccount}>
-            Create free account <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
+      {gauntletPending && (
+        <div className="cs-wall">
+          <h3>Module {moduleId} Gauntlet Unlocked!</h3>
+          <p>Pass or fail, completing it unlocks the next module.</p>
+          <button type="button" className="rz-btn rz-btn-solid" onClick={() => navigate(`/train/gauntlet/${moduleId}`)}>
+            Start Module {moduleId} Gauntlet
+          </button>
         </div>
       )}
 
-      {gauntletPending && hasSession && (
-        <div className="bg-warning/10 border border-warning/30 rounded-xl p-4 mb-6 max-w-md mx-auto">
-          <Trophy className="w-6 h-6 text-warning mx-auto mb-2" />
-          <p className="text-warning font-semibold">Module {moduleId} Gauntlet Unlocked!</p>
-          <p className="text-sm text-muted-foreground mt-1">Pass or fail, completing it unlocks the next module.</p>
+      {!gauntletPending && (
+        <div className="cs-actions">
+          {goToNextLesson ? (
+            <button type="button" className="rz-btn rz-btn-solid" onClick={() => navigate(`/train/lesson/${nextLessonId}`)}>Next Lesson</button>
+          ) : (
+            <button type="button" className="rz-btn" onClick={() => navigate("/train")}>Back to Course</button>
+          )}
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-3 justify-center">
-        {goToNextLesson && (
-          <Button onClick={() => navigate(`/train/lesson/${nextLessonId}`)}>
-            Next Lesson <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
-        )}
-        {gauntletPending && hasSession && (
-          <Button onClick={() => navigate(`/train/gauntlet/${moduleId}`)} className="bg-warning text-warning-foreground hover:bg-warning/90">
-            Start Module {moduleId} Gauntlet <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
-        )}
-        {!goToNextLesson && !gauntletPending && hasSession && (
-          <Button onClick={() => navigate("/train")}>
-            Back to Course
-          </Button>
-        )}
-        {!hasSession && (
-          <Button variant="outline" onClick={() => navigate("/train")}>
-            Back to Course
-          </Button>
-        )}
-      </div>
+      {!hasSession && (
+        <div className="cs-save">
+          <p>Your progress is saved in this browser. Create a free account and you can pick it up on another device.</p>
+          <button type="button" className="rz-textlink" onClick={handleCreateAccount}>Create free account</button>
+        </div>
+      )}
     </div>
   );
 };

@@ -21,5 +21,5 @@ export const describeTallies = (movesCorrect: number, movesTotal: number, tally:
   if (tally.verdictTotal === 0) return `${moves}.`;
   const judged = `judged ${tally.verdictCorrect}/${tally.verdictTotal} correctly`;
   if (tally.checkCorrect === 0) return `${moves} and ${judged}.`;
-  return `${moves}, ${judged}, and caught the fair follow-up on ${tally.checkCorrect}.`;
+  return `${moves}, ${judged}, and caught the fair follow‑up on ${tally.checkCorrect}.`;
 };

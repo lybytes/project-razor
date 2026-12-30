@@ -17,7 +17,7 @@ Project Razor is a gamified critical-thinking trainer — "Duolingo for spotting
 - **DNS/domain:** Namecheap → `project-razor.com`
 - **Analytics:** PostHog (to be wired — see task)
 
-Key architectural facts: the Supabase **anon key is public by design** — RLS is the real access-control layer. Anonymous lesson progress is kept in `localStorage` and migrated to Supabase on signup so users never replay free content. Lesson 1.1 is free; a signup wall follows completion of 1.1.
+Key architectural facts: the Supabase **anon key is public by design** — RLS is the real access-control layer. Anonymous lesson progress is kept in `localStorage` and migrated to Supabase on signup so users never replay content. **No account is needed for the current course** (decided 30 December 2026; this replaced the signup wall after 1.1). An account only adds progress across devices.
 
 ## Current objective
 
@@ -53,14 +53,14 @@ Crawlers don't run JS — a Vite SPA's static `index.html` is what gets scraped,
 |---|---|
 | `lesson_started` | Visitor begins a lesson; prop `lesson_id` (use existing code ID `1-1`). Define repeat-attempt behaviour. |
 | `lesson_1_1_completed` | First successful completion of 1.1 only; summary rerenders don't count. |
-| `signup_wall_shown` | Eligible anonymous learner actually sees the wall. |
+| `signup_prompt_shown` | A guest sees the optional "Create free account" note on a lesson summary. Replaced `signup_wall_shown` when the wall was removed. |
 | `signup_started` | First deliberate interaction with the signup form this attempt. |
 | `signup_completed` | Confirmed new account only. Never inferred from an error-free `signUp()`. |
 | `anon_progress_migrated` | Guest progress successfully persisted to the account; no event on no-op or failure. |
 
 Reconcile the anonymous ID to the user ID at signup so the funnel survives the anon→auth transition. Build a `lesson_started → signup_completed` funnel in PostHog.
 
-**Bug A — signup handoff misroutes.** The completion wall's "Create free account" button opens `/auth`, which defaults to **Sign In**; post-auth users land at `/account`.
+**Bug A — signup handoff misroutes.** (Historic: fixed, and the wall has since been removed.) The completion wall's "Create free account" button opens `/auth`, which defaults to **Sign In**; post-auth users land at `/account`.
 Fix: the wall opens the **signup** view directly; after authentication **and** successful migration, continue to Lesson 1.2 via a safe internal redirect.
 Entry points: `src/pages/LessonFlow.tsx` (completion wall, ~L601–703), `src/pages/Auth.tsx`.
 
@@ -76,13 +76,13 @@ Migration reference: `supabase/migrations/20250101000000_initial_schema.sql`.
 
 ### 5. Mobile
 Default buttons/inputs are 40px; nav links and the password-visibility toggle lack a padded target — below the 44px minimum. Fix shared controls + nav + password toggle.
-**Done when:** Learn → Practice → In the Wild → completion wall → signup → confirmation/return is fully usable at 375px (touch): no horizontal scroll, tap targets ≥44px, legible without zoom. Include keyboard-open layout, long-answer wrapping, disabled/submitted states, scrolling, progress retention. Re-run after CAPTCHA + legal links land.
+**Done when:** Learn → Practice → In the Wild → lesson summary → signup → confirmation/return is fully usable at 375px (touch): no horizontal scroll, tap targets ≥44px, legible without zoom. Include keyboard-open layout, long-answer wrapping, disabled/submitted states, scrolling, progress retention. Re-run after CAPTCHA + legal links land.
 
 ### 6. Tier 2
 - **Spam protection:** Cloudflare **Turnstile** via Supabase's supported CAPTCHA integration (site key public, secret in Supabase server-side config). A frontend-only honeypot doesn't protect direct calls to the public signup endpoint. Test expired/missing tokens and normal sign-in/password-reset.
 - **Validation:** build on the existing Zod schema; verify Supabase rejects bad email/password through the real backend path before adding any separate endpoint.
 - **Legal pages:** Privacy + Terms routes, linked in footer and at signup. Draft from real operating facts (operator name + contact, providers = Supabase/Resend/PostHog, retention/deletion process, audience, chosen analytics behaviour). Keep drafts reviewable before publishing. Agreeing to Terms / acknowledging Privacy ≠ consent to optional analytics.
-- **CTA:** primary marketing action = "Start Course" → `/train/lesson/1-1`, with "Try lesson 1 now, no sign-up required." underneath (renamed from "Start Lesson 1" in the round 1 feedback, phase 1). No copy should imply that signing up costs money. Sign-in and library navigation secondary. Preserve the wall after 1.1.
+- **CTA:** primary marketing action = "Start Course" → `/train/lesson/1-1`, with "No sign-up required." underneath (renamed from "Start Lesson 1" in the round 1 feedback, phase 1). No copy should imply that signing up costs money. Sign-in and library navigation secondary. No signup wall: every lesson and Gauntlet is open to guests, unlocked in order.
 
 ### Later / conditional
 Tier 3 (batched later): favicon, custom 404, broken-link sweep, meta titles/descriptions on indexable pages, page-load/Lighthouse pass, image compression. HTTPS is handled by Vercel — just keep the www redirect clean. Tier 4 (conditional): cookie consent is folded into task 3 above; sitemap/robots, alt text, colour contrast are deferred, not launch-gating.
@@ -108,6 +108,7 @@ From the round 1 feedback spec, section G. British spelling.
 - Second person, contractions, short sentences. "They're dodging", not "the interlocutor deflects from the substantive claim".
 - Lead with the verdict, then one sentence of why. One idea per explanation.
 - Banned: "moreover", "furthermore", "it's worth noting", "the substance of the argument", stacked em dashes, and three-part lists added for rhythm.
+- "Ways to respond" is one line saying what to do, then something you could actually say. No title-plus-explanation.
 - Plain names first. User-facing stage names are Learn → Practice → In the Wild → Gauntlet; tactic titles are plain ("Attacking the Person", "You Do It Too") with the Latin in a small "also known as" line (`formalName` on the concept). No in-house acronyms (e.g. "BFBA") in user-facing text.
 - Internal identifiers (`drillQuestions`, `warzonePosts`, `drillScores`, `warzoneScores`, the `social-warzone` route) keep their old names on purpose: they are persisted in `localStorage` and guest migration, so renaming them would break saved progress.
 
@@ -133,7 +134,7 @@ Card data shape: `DrillQuestion` / `WarzonePost` in `src/data/courseData.ts` (`v
 ## Repo entry points (quick map)
 
 - `index.html` — static head; OG tags go here (task 2)
-- `src/pages/LessonFlow.tsx` (~L601–703) — lesson completion wall (Bug A)
+- `src/pages/LessonFlow.tsx` (`SummaryView`) — lesson summary and the optional signup note
 - `src/pages/Auth.tsx` — auth page / signup-vs-signin default (Bug A)
 - `src/contexts/CourseProgressContext.tsx` — progress state (Bug B)
 - `src/lib/api.ts` — progress persistence + guest migration (Bug B)
