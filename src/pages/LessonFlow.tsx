@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef, Fragment, type ReactNode } from "react";
 import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { CourseShell, Segments } from "@/components/razor/CourseShell";
+import { CourseLoading, CourseShell, Segments } from "@/components/razor/CourseShell";
 import { useCourseProgress } from "@/contexts/CourseProgressContext";
 import { getLessonData, getLessonConcepts, getNextLessonId, getModuleIdFromLesson, getGauntletQuestions, modules, FREE_LESSON_ID, LESSON_MINUTES_ESTIMATE, type DrillQuestion, type WarzonePost } from "@/data/courseData";
 import { ConceptExampleCard } from "@/components/ConceptExampleCard";
@@ -21,12 +21,15 @@ const numberWord = (n: number) => NUMBER_WORDS[n] ?? String(n);
 const LessonFlow = () => {
   const { lessonId } = useParams<{ lessonId: string }>();
   const navigate = useNavigate();
-  const { progress, completeLesson, setLessonStage, saveDrillScore, saveWarzoneScore, isLessonUnlocked, getFurthestUnlockedLesson } = useCourseProgress();
+  const { progress, accountProgressLoaded, completeLesson, setLessonStage, saveDrillScore, saveWarzoneScore, isLessonUnlocked, getFurthestUnlockedLesson } = useCourseProgress();
   const { hasSession, loading: authLoading } = useAuth();
 
   const lesson = getLessonData(lessonId || "");
 
   if (lesson && !isLessonUnlocked(lesson.id, hasSession)) {
+    // Don't call it locked until the login and saved progress have loaded, or a
+    // refresh would send signed-in learners back to an earlier lesson.
+    if (authLoading || (hasSession && !accountProgressLoaded)) return <CourseLoading />;
     return <Navigate to={`/train/lesson/${getFurthestUnlockedLesson(hasSession)}`} replace />;
   }
 

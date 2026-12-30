@@ -18,3 +18,16 @@ export const Segments = ({ current, total }: { current: number; total: number })
     ))}
   </div>
 );
+
+/** Shown while the login and saved progress load, before deciding what's locked. */
+export const CourseLoading = () => (
+  <CourseShell>
+    <main className="cs-page">
+      <div className="cs-app is-solo">
+        <div className="cs-main">
+          <p className="cs-soft" role="status">Loading your progress…</p>
+        </div>
+      </div>
+    </main>
+  </CourseShell>
+);

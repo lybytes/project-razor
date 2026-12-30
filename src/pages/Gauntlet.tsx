@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { CourseShell, Segments } from "@/components/razor/CourseShell";
+import { CourseLoading, CourseShell, Segments } from "@/components/razor/CourseShell";
+import { useAuth } from "@/contexts/AuthContext";
 import { GAUNTLET_PASS_SCORE, useCourseProgress } from "@/contexts/CourseProgressContext";
 import { getGauntletQuestions, modules, getNextLessonId, type WarzonePost } from "@/data/courseData";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
@@ -13,7 +14,8 @@ const Gauntlet = () => {
   const moduleId = moduleIdParam || "1";
   const moduleNum = parseInt(moduleId, 10) || 1;
   const navigate = useNavigate();
-  const { progress, completeGauntlet, isModuleUnlocked } = useCourseProgress();
+  const { hasSession, loading: authLoading } = useAuth();
+  const { progress, accountProgressLoaded, completeGauntlet, isModuleUnlocked } = useCourseProgress();
   const questions = getGauntletQuestions(moduleNum);
 
   const [started, setStarted] = useState(false);
@@ -60,6 +62,7 @@ const Gauntlet = () => {
   }
 
   if (!moduleLessonsComplete) {
+    if (authLoading || (hasSession && !accountProgressLoaded)) return <CourseLoading />;
     return (
       <CourseShell>
         <main className="cs-page is-lesson">

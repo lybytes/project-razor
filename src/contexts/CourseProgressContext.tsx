@@ -50,6 +50,8 @@ const DEFAULT_PROGRESS: CourseProgress = {
 
 interface CourseProgressContextType {
   progress: CourseProgress;
+  /** True once a signed-in learner's saved progress has loaded, or failed to. */
+  accountProgressLoaded: boolean;
   completeLesson: (lessonId: string, concepts: string[]) => void;
   setLessonStage: (lessonId: string, stage: number) => void;
   /** Records an attempt and returns the XP it earned: only a first pass earns any. */
@@ -115,6 +117,8 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   }, [progress]);
+
+  const [accountProgressLoaded, setAccountProgressLoaded] = useState(false);
 
   const saveGauntlet = useCallback(async (moduleId: string, pending: PendingGauntlet) => {
     await saveGauntletResult(Number(moduleId), pending.score, pending.passed);
@@ -209,6 +213,8 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
     } catch {
       // Unsaved results stay queued and are retried on the next load
     }
+
+    setAccountProgressLoaded(true);
   }, [syncGauntlets]);
 
   useEffect(() => {
@@ -225,6 +231,7 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(GUEST_MIGRATED_KEY);
         setProgress(DEFAULT_PROGRESS);
+        setAccountProgressLoaded(false);
       }
     });
 
@@ -364,6 +371,7 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
   return (
     <CourseProgressContext.Provider value={{
       progress,
+      accountProgressLoaded,
       completeLesson,
       setLessonStage,
       completeGauntlet,
