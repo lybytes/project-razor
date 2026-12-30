@@ -12,7 +12,7 @@
 .cs-in { animation: cs-in .28s cubic-bezier(.2, .8, .2, 1); }
 
 /* ---- Lesson and Gauntlet panel ---- */
-.cs-app { display: grid; grid-template-columns: 232px minmax(0, 1fr); margin-top: 48px; scroll-margin-top: 16px; border: 1px solid #2b2c30; box-shadow: 0 40px 90px -20px #000; }
+.cs-app { display: grid; grid-template-columns: 232px minmax(0, 1fr); margin-top: 48px; border: 1px solid #2b2c30; box-shadow: 0 40px 90px -20px #000; }
 .cs-app.is-solo { grid-template-columns: minmax(0, 1fr); max-width: 952px; margin-inline: auto; }
 .cs-app .rz-side li { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .cs-app .rz-side svg { width: 15px; height: 15px; color: #fff; }
@@ -65,7 +65,6 @@
 .cs-by span { color: var(--soft); font-weight: 400; }
 .cs-post > p:last-child { font-size: 20px; line-height: 1.4; letter-spacing: -.01em; }
 .cs-steps { display: flex; flex: 1; flex-direction: column; }
-.cs-step { scroll-margin-top: 16px; }
 .cs .rz-prompt { margin-top: 36px; }
 .cs .rz-prompt h3 { font-size: 20px; }
 .cs .rz-options[data-count="3"] { grid-template-columns: repeat(3, 1fr); }

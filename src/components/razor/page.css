@@ -52,13 +52,13 @@ a.pg-find:hover { border-color: #fff; color: #fff; }
 
 /* ---- One entry ---- */
 .pg-entry { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 72px; margin-top: 64px; }
-.pg-toc { position: sticky; top: 24px; align-self: start; background: var(--alt); border: 1px solid #2b2c30; }
+.pg-toc { position: sticky; top: 96px; align-self: start; background: var(--alt); border: 1px solid #2b2c30; }
 .pg-toc a { display: flex; align-items: center; min-height: 44px; padding: 6px 16px; border-left: 4px solid transparent; color: var(--soft); font-size: 15px; line-height: 1.3; }
 .pg-toc a:hover { color: #fff; }
 .pg-toc a[aria-current] { background: #1c1d20; border-color: var(--red); color: #fff; font-weight: 500; }
 .pg .pg-toc a:focus-visible { outline-offset: -4px; }
 .pg-hook { max-width: 21em; margin-bottom: 72px; font-size: 38px; line-height: 1.22; letter-spacing: -.025em; text-wrap: balance; }
-.pg-section { scroll-margin-top: 24px; }
+.pg-section { scroll-margin-top: 12px; }
 .pg-section + .pg-section { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--hairline); }
 .pg-section h2 { margin-bottom: 22px; }
 .pg-big { max-width: 28em; margin-bottom: 24px; font-size: 24px; line-height: 1.35; letter-spacing: -.015em; }
@@ -115,7 +115,7 @@ a.pg-find:hover { border-color: #fff; color: #fff; }
 .pg-panel .pg-notice { margin-bottom: 24px; }
 
 /* ---- Legal ---- */
-.pg .pg-legal-title { position: sticky; top: 24px; align-self: start; font-size: 48px; line-height: 1.05; letter-spacing: -.03em; }
+.pg .pg-legal-title { position: sticky; top: 96px; align-self: start; font-size: 48px; line-height: 1.05; letter-spacing: -.03em; }
 .pg-legal-body { max-width: 42em; }
 .pg .pg-legal-body h2 { margin-bottom: 8px; font-size: 22px; line-height: 1.3; letter-spacing: -.015em; }
 .pg-legal-body section { padding-top: 12px; }
