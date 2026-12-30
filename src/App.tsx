@@ -28,6 +28,7 @@ import Account from "./pages/Account";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import removedSlugRedirects from "./data/removed-slug-redirects.json";
+import { browserTitle, getPageMeta, syncCanonicalLink } from "@/lib/pageMeta";
 
 const queryClient = new QueryClient();
 
@@ -37,25 +38,21 @@ const PageTitle = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     const base = "Project Razor";
+    const page = getPageMeta(pathname);
+    syncCanonicalLink(page);
     const pageTitle = (() => {
+      if (page) return browserTitle(page);
       if (pathname === "/") return base;
       if (pathname.startsWith("/train/lesson/")) return `Lesson | ${base}`;
       if (pathname.startsWith("/train/gauntlet/")) return `Gauntlet | ${base}`;
       if (pathname === "/train/rapid-reasoning") return `Rapid Reasoning | ${base}`;
       if (pathname === "/train/social-warzone") return `Social Warzone | ${base}`;
       if (pathname.startsWith("/train")) return `Course | ${base}`;
-      if (pathname === "/learn") return `Library | ${base}`;
-      if (pathname === "/learn/logical-fallacies") return `Logical Fallacies | ${base}`;
-      if (pathname === "/learn/cognitive-biases") return `Cognitive Biases | ${base}`;
-      if (pathname === "/learn/bad-faith-arguments") return `Bad-Faith Tactics | ${base}`;
       if (pathname === "/learn/search") return `Search | ${base}`;
       if (pathname.startsWith("/learn/")) return `Library | ${base}`;
-      if (pathname === "/about") return `About | ${base}`;
       if (pathname === "/auth") return `Sign In | ${base}`;
       if (pathname === "/reset-password") return `Reset Password | ${base}`;
       if (pathname === "/account") return `Account | ${base}`;
-      if (pathname === "/privacy") return `Privacy | ${base}`;
-      if (pathname === "/terms") return `Terms | ${base}`;
       return base;
     })();
     document.title = pageTitle;
