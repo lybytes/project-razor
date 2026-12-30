@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { getCourseProgress, completeLesson as apiCompleteLesson, migrateGuestProgress, saveGauntletResult } from "@/lib/api";
-import { GAUNTLET_PASS_MARK, GAUNTLET_XP, LESSON_ORDER, getModuleIdFromLesson, isModuleUnlocked } from "@/data/courseData";
+import { getProgress, completeLesson as apiCompleteLesson, migrateGuestProgress, type ProgressEntry } from "@/lib/api";
+import { LESSON_ORDER, getModuleIdFromLesson, isModuleUnlocked } from "@/data/courseData";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
@@ -48,14 +48,7 @@ const CourseProgressContext = createContext<CourseProgressContextType | null>(nu
 
 const STORAGE_KEY = "project-razor-course-progress";
 const GUEST_MIGRATED_KEY = "project-razor-guest-progress-migrated";
-// Which account the stored progress belongs to; absent while it is a guest's.
-const OWNER_KEY = "project-razor-progress-owner";
 
-const clearStoredProgress = () => {
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem(GUEST_MIGRATED_KEY);
-  localStorage.removeItem(OWNER_KEY);
-};
 
 export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [progress, setProgress] = useState<CourseProgress>(() => {
@@ -74,17 +67,6 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
   const loadFromServer = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return;
-    const userId = session.user.id;
-
-    // A session that expired without a sign-out leaves its progress behind.
-    // Drop it if someone else has signed in, before any of it can be saved
-    // to their account.
-    const owner = localStorage.getItem(OWNER_KEY);
-    if (owner && owner !== userId) {
-      clearStoredProgress();
-      setProgress(DEFAULT_PROGRESS);
-    }
-    localStorage.setItem(OWNER_KEY, userId);
 
     try {
       // Carry anonymous progress into the account before reading it back, so a
@@ -117,37 +99,16 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
         localStorage.setItem(GUEST_MIGRATED_KEY, "true");
       }
 
-      const { lessons, gauntletScores } = await getCourseProgress();
-      // Signed out, or switched account, while this was loading.
-      if (localStorage.getItem(OWNER_KEY) !== userId) return;
-
-      const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") as Partial<CourseProgress>;
-
-      setProgress((prev) => {
-        const next = {
-          ...prev,
-          lessonComplete: { ...prev.lessonComplete },
-          gauntletComplete: { ...prev.gauntletComplete },
-          gauntletScore: { ...prev.gauntletScore },
-        };
-        lessons.forEach((p) => {
-          next.lessonComplete[p.lesson_id] = true;
-        });
-        Object.entries(gauntletScores).forEach(([moduleId, score]) => {
-          next.gauntletComplete[moduleId] = true;
-          next.gauntletScore[moduleId] = Math.max(score, prev.gauntletScore[moduleId] ?? 0);
-        });
-        return next;
+      const serverProgress = await getProgress();
+      const lessonComplete: Record<string, boolean> = {};
+      serverProgress.forEach((p: ProgressEntry) => {
+        lessonComplete[p.lesson_id] = true;
       });
 
-      // Save results the account is missing: gauntlets finished before results
-      // were saved to accounts, or while the save couldn't get through.
-      for (const moduleId of Object.keys(local.gauntletComplete || {})) {
-        const score = local.gauntletScore?.[moduleId] ?? 0;
-        if (local.gauntletComplete?.[moduleId] && score > (gauntletScores[moduleId] ?? -1)) {
-          await saveGauntletResult(userId, moduleId, score);
-        }
-      }
+      setProgress((prev) => ({
+        ...prev,
+        lessonComplete: { ...prev.lessonComplete, ...lessonComplete },
+      }));
     } catch {
       // Silently fail — offline or not logged in
     }
@@ -164,7 +125,8 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
         // on this browser can't inherit the previous session's XP or lesson
         // state, and the migration flag can't leave a later guest run stranded.
         // The next sign-in rehydrates cleanly from the server.
-        clearStoredProgress();
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(GUEST_MIGRATED_KEY);
         setProgress(DEFAULT_PROGRESS);
       }
     });
@@ -214,23 +176,13 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
     }));
   }, []);
 
-  const completeGauntlet = useCallback(async (moduleId: string, score: number) => {
-    setProgress(prev => {
-      const best = prev.gauntletScore[moduleId] ?? 0;
-      const firstPass = score >= GAUNTLET_PASS_MARK && best < GAUNTLET_PASS_MARK;
-      return {
-        ...prev,
-        gauntletComplete: { ...prev.gauntletComplete, [moduleId]: true },
-        gauntletScore: { ...prev.gauntletScore, [moduleId]: Math.max(score, best) },
-        xpTotal: prev.xpTotal + (firstPass ? GAUNTLET_XP : 0),
-      };
-    });
-
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    saveGauntletResult(session.user.id, moduleId, score).catch(() => {
-      // Kept locally; loadFromServer saves it next time.
-    });
+  const completeGauntlet = useCallback((moduleId: string, score: number) => {
+    setProgress(prev => ({
+      ...prev,
+      gauntletComplete: { ...prev.gauntletComplete, [moduleId]: true },
+      gauntletScore: { ...prev.gauntletScore, [moduleId]: score },
+      xpTotal: prev.xpTotal + 500,
+    }));
   }, []);
 
   const saveDrillScore = useCallback((lessonId: string, correct: number, total: number) => {
@@ -287,7 +239,8 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
 
   const resetProgress = useCallback(() => {
     setProgress(DEFAULT_PROGRESS);
-    clearStoredProgress();
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(GUEST_MIGRATED_KEY);
   }, []);
 
   return (

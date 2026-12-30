@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { CourseProgressProvider } from "@/contexts/CourseProgressContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AnalyticsConsentBanner } from "@/components/AnalyticsConsentBanner";
+import { initAnalyticsIfConsented } from "@/lib/analytics";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Course from "./pages/Course";
@@ -60,7 +61,13 @@ const PageTitle = () => {
   return null;
 };
 
-const App = () => (
+// Must run before the first render, not in an App effect: React runs child
+// effects before parent ones, so any event a page fires on mount (such as
+// signup_completed on the email-confirmation landing) would be dropped.
+initAnalyticsIfConsented();
+
+const App = () => {
+  return (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <CourseProgressProvider>
@@ -99,6 +106,7 @@ const App = () => (
       </CourseProgressProvider>
     </AuthProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;

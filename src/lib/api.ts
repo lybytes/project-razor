@@ -1,5 +1,4 @@
 import { supabase } from "@/integrations/supabase/client";
-import { GAUNTLET_PASS_MARK, GAUNTLET_XP } from "@/data/courseData";
 
 // Progress
 export interface ProgressEntry {
@@ -15,11 +14,6 @@ interface CompleteResponse {
   total_xp: number;
   xp_gained: number;
 }
-
-// Gauntlet results share the progress table with lessons, under a lesson_id of
-// "gauntlet-<module>". Anything that lists or counts lessons must leave them out.
-// For these rows, score is the number of correct answers, not a percentage.
-const GAUNTLET_ID_PREFIX = "gauntlet-";
 
 const BASE_XP = 50;
 const BONUS_XP_THRESHOLD = 80;
@@ -211,66 +205,7 @@ export async function migrateGuestProgress(entries: GuestProgressEntry[], guestX
   return { migratedCount };
 }
 
-/* Saves a finished gauntlet, keeping the best score. Pass or fail, the row is
-   what unlocks the next module.
-
-   Both writes are conditional in the database and return only the rows they
-   changed, so when calls overlap or repeat, just one of them sees the score
-   cross the pass mark and awards the XP. */
-export async function saveGauntletResult(userId: string, moduleId: string, score: number): Promise<void> {
-  const { user } = await ensureUserProfile();
-  // The session can change while a save is in flight; never write one
-  // account's result to another.
-  if (user.id !== userId) throw new Error("Session changed");
-
-  const lessonId = `${GAUNTLET_ID_PREFIX}${moduleId}`;
-  const passed = score >= GAUNTLET_PASS_MARK;
-  const completedAt = new Date().toISOString();
-
-  const { data: inserted, error: insertError } = await supabase
-    .from("progress")
-    .upsert(
-      { user_id: userId, lesson_id: lessonId, module_id: parseInt(moduleId, 10), score, completed_at: completedAt },
-      { onConflict: "user_id,lesson_id", ignoreDuplicates: true }
-    )
-    .select("lesson_id");
-  if (insertError) throw insertError;
-
-  let firstPass = passed && (inserted?.length ?? 0) > 0;
-
-  if (!inserted?.length) {
-    const raiseScoreFrom = async (below: number) => {
-      const { data, error } = await supabase
-        .from("progress")
-        .update({ score, completed_at: completedAt })
-        .eq("user_id", userId)
-        .eq("lesson_id", lessonId)
-        .lt("score", below)
-        .select("lesson_id");
-      if (error) throw error;
-      return (data?.length ?? 0) > 0;
-    };
-    if (passed) firstPass = await raiseScoreFrom(GAUNTLET_PASS_MARK);
-    if (!firstPass) await raiseScoreFrom(score);
-  }
-
-  if (!firstPass) return;
-
-  const { profile } = await ensureUserProfile();
-  const { error: xpError } = await supabase
-    .from("profiles")
-    .update({ total_xp: (profile.total_xp ?? 0) + GAUNTLET_XP })
-    .eq("user_id", userId);
-  if (xpError) throw xpError;
-}
-
-export interface CourseProgressRows {
-  lessons: ProgressEntry[];
-  /** Best score per module id, for every gauntlet finished. */
-  gauntletScores: Record<string, number>;
-}
-
-export async function getCourseProgress(): Promise<CourseProgressRows> {
+export async function getProgress(): Promise<ProgressEntry[]> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
 
@@ -282,20 +217,7 @@ export async function getCourseProgress(): Promise<CourseProgressRows> {
 
   if (error) throw error;
 
-  const lessons: ProgressEntry[] = [];
-  const gauntletScores: Record<string, number> = {};
-  for (const row of data || []) {
-    if (row.lesson_id.startsWith(GAUNTLET_ID_PREFIX)) {
-      gauntletScores[row.lesson_id.slice(GAUNTLET_ID_PREFIX.length)] = row.score ?? 0;
-    } else {
-      lessons.push(row);
-    }
-  }
-  return { lessons, gauntletScores };
-}
-
-export async function getProgress(): Promise<ProgressEntry[]> {
-  return (await getCourseProgress()).lessons;
+  return data || [];
 }
 
 // User stats
@@ -315,8 +237,7 @@ export async function getUserStats(): Promise<UserStats> {
   const { count, error: countError } = await supabase
     .from("progress")
     .select("*", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .not("lesson_id", "like", `${GAUNTLET_ID_PREFIX}%`);
+    .eq("user_id", user.id);
 
   if (countError) throw countError;
 

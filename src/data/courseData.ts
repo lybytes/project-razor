@@ -641,10 +641,6 @@ export const gauntletsByModule: Record<number, WarzonePost[]> = {
 export const getGauntletQuestions = (moduleId: number): WarzonePost[] =>
   gauntletsByModule[moduleId] ?? [];
 
-/** Correct "name the move" answers needed to pass a gauntlet. */
-export const GAUNTLET_PASS_MARK = 6;
-export const GAUNTLET_XP = 500;
-
 /** @deprecated use getGauntletQuestions(1) */
 export const gauntletQuestions: WarzonePost[] = gauntlet1Questions;
 
