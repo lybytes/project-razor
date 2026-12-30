@@ -67,7 +67,7 @@ export const DemoQuestion = ({ step, meta, hint, picked, onPick, next }: DemoQue
         {answered ? (
           <>
             <p>
-              <strong>{picked === step.correctIndex ? "Correct." : "Not quite."}</strong> <InlineMarkdown text={step.feedback} />
+              <strong className={picked === step.correctIndex ? "is-right" : "is-wrong"}>{picked === step.correctIndex ? "Correct." : "Not quite."}</strong> <InlineMarkdown text={step.feedback} />
             </p>
             {"to" in next ? (
               <Link className="rz-btn" to={next.to}>{next.label}</Link>

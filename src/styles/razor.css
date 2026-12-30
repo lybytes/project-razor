@@ -1,6 +1,7 @@
 /* The Razor theme: near-black ground, neutral square controls, one type family.
    Red has two jobs only: the glow behind the homepage hero, and marking where
-   you are (or what the move is) inside the product. The same palette is mapped
+   you are (or what the move is) inside the product. Answers have their own
+   green and red, always next to the words. The same palette is mapped
    to the Tailwind tokens in index.css, for the shared ui/ components.
    Loaded before page styles (see App.tsx), so those can build on it. */
 
@@ -21,6 +22,12 @@
   --inverse: #efedef;
   --inverse-text: #040404;
   --red: #c8303a;
+  --right: #86dca9;
+  --right-edge: #3fa56d;
+  --right-ground: #10271a;
+  --wrong: #ff9fa4;
+  --wrong-edge: #e2555e;
+  --wrong-ground: #2c1417;
   --action: #16161a;
   --hairline: #222325;
   --edge: #3a3b40;
@@ -97,8 +104,10 @@ html { background: #0a0a0c; color-scheme: dark; scrollbar-color: #55565b #0a0a0c
 .rz-option:hover:not(:disabled) { background: #26272b; border-color: #8b8c91; }
 .rz-option:active:not(:disabled) { background: #303136; }
 .rz-option:disabled { background: var(--alt); border-color: var(--hairline); color: #b9b9b9; cursor: default; }
-.rz-option.is-right:disabled { background: var(--inverse); border-color: var(--inverse); color: var(--inverse-text); }
-.rz-option.is-wrong:disabled { border: 1px dashed #8b8c91; color: var(--text-2); }
+.rz-option.is-right:disabled { background: var(--right-ground); border-color: var(--right-edge); color: var(--text); }
+.rz-option.is-wrong:disabled { background: var(--wrong-ground); border-color: var(--wrong-edge); color: var(--text); }
+.rz .is-right > small, .rz strong.is-right, .rz h2.is-right { color: var(--right); }
+.rz .is-wrong > small, .rz strong.is-wrong, .rz h2.is-wrong { color: var(--wrong); }
 .rz-feedback { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 24px; min-height: 96px; margin-top: 18px; color: var(--text-2); }
 .rz-feedback p { text-wrap: pretty; }
 .rz-feedback strong { color: #fff; font-weight: 600; }

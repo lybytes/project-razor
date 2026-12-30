@@ -65,7 +65,7 @@ export const StepQuestion = ({ prompt, meta, options, correctIndex, result, onAn
 
       {submitted ? (
         <div className="cs-result cs-in" role="status">
-          <strong>{isCorrect ? "Correct!" : "Not quite."}</strong>
+          <strong className={isCorrect ? "is-right" : "is-wrong"}>{isCorrect ? "Correct!" : "Not quite."}</strong>
           {result}
         </div>
       ) : (

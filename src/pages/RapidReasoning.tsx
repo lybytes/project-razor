@@ -97,7 +97,7 @@ const RapidReasoning = () => {
           </>
         ) : (
           <>
-            <h2 role="status">{isCorrect ? "Well done, that is correct!" : "That's not quite right."}</h2>
+            <h2 role="status" className={isCorrect ? "is-right" : "is-wrong"}>{isCorrect ? "Well done, that is correct!" : "That's not quite right."}</h2>
             <div className="pg-prose">
               <p dangerouslySetInnerHTML={{ __html: formatBoldText(currentScenario.explanation) }} />
             </div>

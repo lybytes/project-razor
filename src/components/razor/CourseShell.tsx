@@ -10,7 +10,7 @@ export const CourseShell = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
-/** Where you are within a stage: done, current (red), still to come. */
+/** Where you are within a stage: done (grey), current (white), still to come. */
 export const Segments = ({ current, total }: { current: number; total: number }) => (
   <div className="cs-segments" aria-hidden="true">
     {Array.from({ length: total }, (_, i) => (
