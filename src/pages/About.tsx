@@ -100,7 +100,7 @@ const About = () => (
     <section className="pg-close">
       <div>
         <h2>Start training your judgment</h2>
-        <p>The first lesson is free. No sign-up required until you want to save your progress.</p>
+        <p>You don&apos;t need an account to do the course. A free one lets you pick up your progress on another device.</p>
       </div>
       <Link className="rz-btn rz-btn-solid" to="/train/lesson/1-1">Start Course</Link>
     </section>

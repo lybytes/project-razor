@@ -5,7 +5,7 @@ import { HeroDemo } from "@/components/home/HeroDemo";
 import { LearnDemo, PracticeDemo, WildDemo } from "@/components/home/FeatureDemos";
 import { Exhibits } from "@/components/home/Exhibits";
 import { HomeFooter } from "@/components/home/HomeFooter";
-import { getGauntletQuestions, getLessonConcepts, getLessonData, modules, FREE_LESSON_ID } from "@/data/courseData";
+import { getGauntletQuestions, getLessonConcepts, getLessonData, modules, FIRST_LESSON_ID } from "@/data/courseData";
 import fallacies from "@/data/fallacies.json";
 import biases from "@/data/biases.json";
 import badFaith from "@/data/bad-faith.json";
@@ -17,7 +17,7 @@ const lessons = modules.flatMap(m => m.lessons);
 const argumentCount =
   lessons.reduce((n, l) => n + l.drillQuestions.length + l.warzonePosts.length, 0) +
   modules.reduce((n, m) => n + getGauntletQuestions(m.id).length, 0);
-const freeLessonConcepts = getLessonConcepts(getLessonData(FREE_LESSON_ID)!).map(c => c.name);
+const firstLessonConcepts = getLessonConcepts(getLessonData(FIRST_LESSON_ID)!).map(c => c.name);
 
 const features = [
   {
@@ -41,12 +41,12 @@ const features = [
 ];
 
 const questions = [
-  { q: "Do I need an account?", a: "Not for lesson 1. After that you’ll need a free account, which also saves your progress." },
+  { q: "Do I need an account?", a: "No. You can do the whole course without one, and your progress is saved in your browser. A free account lets you pick it up on another device." },
   { q: "Does it cost anything?", a: "No. There’s nothing to pay for, and we don’t collect payment details." },
   { q: "Whose side is it on?", a: "Nobody’s. You’ll see bad arguments from across the political spectrum, because no side has a monopoly on them." },
   { q: "If I spot a fallacy, are they wrong?", a: "Not necessarily. A true claim can be badly argued. That’s why Razor asks whether the point holds up, not just what the move is called." },
   { q: "Are the examples real?", a: "In the Wild and Gauntlet posts each name their source. Where we made the situation up, the card says “Illustrative scenario”." },
-  { q: "Will my lesson 1 progress carry over?", a: "Yes, if you sign up and confirm your email in the same browser. It won’t follow you to a different one." },
+  { q: "Will my progress carry over if I sign up later?", a: "Yes, if you sign up and confirm your email in the same browser. It won’t follow you to a different one." },
 ];
 
 const Index = () => {
@@ -74,7 +74,7 @@ const Index = () => {
           <div className="rz-cta">
             <Link className="rz-btn" to="/train/lesson/1-1">Start Course</Link>
             <Link className="rz-btn rz-btn-quiet" to="/learn">Browse the Library</Link>
-            <p>Try lesson 1 now, no sign-up required.</p>
+            <p>No sign-up required.</p>
           </div>
         </section>
 
@@ -121,7 +121,7 @@ const Index = () => {
           <div className="rz-ways">
             <div className="rz-way">
               <h3>Lesson 1</h3>
-              <p>Two tactics to start with: {freeLessonConcepts.join(" and ")}. No sign-up required.</p>
+              <p>Two tactics to start with: {firstLessonConcepts.join(" and ")}. No sign-up required.</p>
               <Link className="rz-btn" to="/train/lesson/1-1">Start Course</Link>
             </div>
             <div className="rz-way">

@@ -23,8 +23,8 @@
 .cs-foot > div { display: flex; align-items: center; gap: 18px; }
 .cs-segments { display: flex; gap: 4px; margin-bottom: 32px; }
 .cs-segments i { flex: 1; height: 3px; background: var(--edge); }
-.cs-segments .is-done { background: var(--text); }
-.cs-segments .is-now { background: var(--red); }
+.cs-segments .is-done { background: #8b8c91; }
+.cs-segments .is-now { background: #fff; }
 
 /* Reading */
 .cs-lede { max-width: 34em; margin-top: 16px; color: var(--text-2); font-size: 19px; line-height: 1.5; }
@@ -72,7 +72,7 @@
 .cs .rz-options[data-count="4"] { grid-template-columns: repeat(2, 1fr); }
 .cs .rz-option { flex-direction: column; align-items: flex-start; min-height: 84px; padding: 14px 16px; }
 .cs .rz-option small { min-height: 17px; }
-.cs .rz-option[aria-checked="true"]:not(:disabled) { background: #26272b; border-color: #fff; box-shadow: inset 4px 0 var(--red); }
+.cs .rz-option[aria-checked="true"]:not(:disabled) { background: #26272b; border-color: #fff; box-shadow: inset 4px 0 #fff; }
 .cs-result { max-width: 44em; margin-top: 22px; color: var(--text-2); font-size: 17px; line-height: 1.55; }
 .cs-result strong { color: #fff; font-weight: 600; }
 .cs-counter { max-width: 44em; margin-top: 20px; padding: 16px 20px; background: var(--raised); color: var(--text-2); }
@@ -86,6 +86,9 @@
 .cs-wall { margin-top: 36px; padding: 28px 30px 30px; background: var(--raised); border: 1px solid var(--edge); }
 .cs .cs-wall h3 { font-size: 24px; line-height: 1.25; letter-spacing: -.02em; }
 .cs-wall p { max-width: 36em; margin: 8px 0 22px; color: var(--text-2); }
+.cs-save { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--hairline); color: var(--soft); }
+.cs-save p { max-width: 36em; text-wrap: pretty; }
+.cs-save .rz-textlink { display: inline-flex; align-items: center; min-height: 44px; }
 .cs-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .cs-list { margin-top: 8px; color: var(--text-2); font-size: 17px; }
 

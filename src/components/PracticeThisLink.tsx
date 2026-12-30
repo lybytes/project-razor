@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
 import { useCourseProgress } from "@/contexts/CourseProgressContext";
-import { FREE_LESSON_ID, getLessonForConcept } from "@/data/courseData";
+import { getLessonForConcept } from "@/data/courseData";
 
 const lessonLabel = (id: string) => `Lesson ${id.replace("-", ".")}`;
 
@@ -10,7 +9,6 @@ const lessonLabel = (id: string) => `Lesson ${id.replace("-", ".")}`;
    plainly where to start when they can't yet, rather than letting the
    lesson route silently redirect them somewhere else. */
 export const PracticeThisLink = ({ slug }: { slug: string }) => {
-  const { hasSession } = useAuth();
   const { isLessonUnlocked } = useCourseProgress();
   const lesson = getLessonForConcept(slug);
 
@@ -23,7 +21,7 @@ export const PracticeThisLink = ({ slug }: { slug: string }) => {
     );
   }
 
-  if (isLessonUnlocked(lesson.id, hasSession)) {
+  if (isLessonUnlocked(lesson.id)) {
     return (
       <Link className="rz-btn" to={`/train/lesson/${lesson.id}`}>Practice this in {lessonLabel(lesson.id)}</Link>
     );
@@ -32,10 +30,9 @@ export const PracticeThisLink = ({ slug }: { slug: string }) => {
   return (
     <div className="pg-practise">
       <p>
-        You&apos;ll practise this in {lessonLabel(lesson.id)}: {lesson.title}. Lessons unlock in order
-        {hasSession ? "." : ", starting with Lesson 1, and you'll need a free account after that."}
+        You&apos;ll practise this in {lessonLabel(lesson.id)}: {lesson.title}. Lessons unlock in order.
       </p>
-      <Link className="rz-btn" to={hasSession ? "/train" : `/train/lesson/${FREE_LESSON_ID}`}>{hasSession ? "Go to the course" : "Start with Lesson 1"}</Link>
+      <Link className="rz-btn" to="/train">Go to the course</Link>
     </div>
   );
 };

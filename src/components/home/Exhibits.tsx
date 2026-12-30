@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { getLessonData, FREE_LESSON_ID, VERDICT_OPTIONS, type WarzonePost } from "@/data/courseData";
+import { getLessonData, FIRST_LESSON_ID, VERDICT_OPTIONS, type WarzonePost } from "@/data/courseData";
 
 /* Three illustrative posts from lesson 1.1, one per verdict. The verdict stays
    hidden until asked for, so the page doesn't give away the lesson. */
-const posts = getLessonData(FREE_LESSON_ID)!.warzonePosts;
+const posts = getLessonData(FIRST_LESSON_ID)!.warzonePosts;
 
 const Exhibit = ({ post }: { post: WarzonePost }) => {
   const [shown, setShown] = useState(false);

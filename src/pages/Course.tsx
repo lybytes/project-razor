@@ -4,7 +4,6 @@ import { CourseShell } from "@/components/razor/CourseShell";
 import { useCourseProgress } from "@/contexts/CourseProgressContext";
 import { modules, getGauntletQuestions, LESSON_MINUTES_ESTIMATE, LESSON_ORDER } from "@/data/courseData";
 import { Check, Lock, X } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
 
 const INTRO_DISMISSED_KEY = "razor.courseIntroDismissed";
 
@@ -21,7 +20,6 @@ const firstModuleTacticCount = new Set(firstModule.lessons.flatMap(l => l.concep
 
 const Course = () => {
   const { progress, getLessonsComplete, isLessonUnlocked, isModuleUnlocked } = useCourseProgress();
-  const { hasSession } = useAuth();
   const [introDismissed, setIntroDismissed] = useState(readIntroDismissed);
 
   // First-visit header: shown until dismissed, and never once a lesson is done.
@@ -45,7 +43,7 @@ const Course = () => {
 
   // The one row to point at: the first lesson still to do, unless that module's
   // Gauntlet is what's standing in the way.
-  const nextLesson = LESSON_ORDER.find(id => isLessonUnlocked(id, hasSession) && !progress.lessonComplete[id]);
+  const nextLesson = LESSON_ORDER.find(id => isLessonUnlocked(id) && !progress.lessonComplete[id]);
   const openModules = modules.filter(m => !m.locked);
   const laterModules = modules.filter(m => m.locked);
 
@@ -61,7 +59,7 @@ const Course = () => {
           <div className="cs-start">
             <h2>Start here.</h2>
             <p>
-              Module {firstModule.id} covers {firstModuleTacticCount} of the most common tactics over {firstModule.lessons.length} lessons, about {LESSON_MINUTES_ESTIMATE} minutes each. Try lesson 1 now, no sign-up required.
+              Module {firstModule.id} covers {firstModuleTacticCount} of the most common tactics over {firstModule.lessons.length} lessons, about {LESSON_MINUTES_ESTIMATE} minutes each. No sign-up required.
             </p>
             <p>Rather browse first? <Link to="/learn">Every tactic is in the Library</Link>.</p>
             <button type="button" onClick={dismissIntro} aria-label="Dismiss"><X /></button>
@@ -97,7 +95,7 @@ const Course = () => {
                       <p>{lesson.concepts.join(", ")}</p>
                     </div>
                   );
-                  if (!unlocked || !isLessonUnlocked(lesson.id, hasSession)) {
+                  if (!unlocked || !isLessonUnlocked(lesson.id)) {
                     return (
                       <div className="cs-row is-locked" key={lesson.id}>
                         <span>{number}</span>

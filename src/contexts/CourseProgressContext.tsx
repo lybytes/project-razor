@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import {
   getProgress,
   completeLesson as apiCompleteLesson,
@@ -60,9 +60,9 @@ interface CourseProgressContextType {
   saveWarzoneScore: (lessonId: string, correct: number, total: number) => void;
   addXP: (amount: number) => void;
   isConceptUnlocked: (concept: string) => boolean;
-  isLessonUnlocked: (lessonId: string, hasSession: boolean) => boolean;
+  isLessonUnlocked: (lessonId: string) => boolean;
   isModuleUnlocked: (moduleId: number) => boolean;
-  getFurthestUnlockedLesson: (hasSession: boolean) => string;
+  getFurthestUnlockedLesson: () => string;
   getLessonsComplete: (moduleNum: number) => number;
   resetProgress: () => void;
   loadFromServer: () => Promise<void>;
@@ -159,13 +159,13 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
     });
   }, [saveGauntlet]);
 
-  const loadFromServer = useCallback(async () => {
+  const runLoad = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return;
 
     try {
       // Carry anonymous progress into the account before reading it back, so a
-      // guest who signs up after the free lesson never replays it.
+      // guest who signs up part-way through never replays anything.
       if (!localStorage.getItem(GUEST_MIGRATED_KEY)) {
         const guest = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") as Partial<CourseProgress>;
         const completed = Object.keys(guest.lessonComplete || {}).filter(id => guest.lessonComplete?.[id]);
@@ -182,7 +182,6 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
                 score: total > 0 ? Math.round((correct / total) * 100) : 0,
               };
             }),
-            guest.xpTotal || 0,
           );
           // Only a real, non-duplicate persist counts — a retry that found
           // everything already migrated reports migratedCount 0 and stays
@@ -216,6 +215,14 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
 
     setAccountProgressLoaded(true);
   }, [syncGauntlets]);
+
+  // Page load and sign-in can both ask for this at once. Taking turns keeps one
+  // run's XP update from overwriting the other's.
+  const loadQueue = useRef<Promise<void>>(Promise.resolve());
+  const loadFromServer = useCallback(() => {
+    loadQueue.current = loadQueue.current.then(runLoad).catch(() => {});
+    return loadQueue.current;
+  }, [runLoad]);
 
   useEffect(() => {
     loadFromServer();
@@ -336,23 +343,21 @@ export const CourseProgressProvider: React.FC<{ children: React.ReactNode }> = (
     return isModuleUnlocked(moduleId, { gauntletComplete: progress.gauntletComplete });
   }, [progress.gauntletComplete]);
 
-  // Lessons unlock in order; the free lesson is always the entry point and
-  // everything after it also needs an account. Module boundaries also
-  // require the previous module's gauntlet.
-  const isLessonUnlocked = useCallback((lessonId: string, hasSession: boolean) => {
+  // Lessons unlock in order, with or without an account. Module boundaries
+  // also require the previous module's gauntlet.
+  const isLessonUnlocked = useCallback((lessonId: string) => {
     const index = LESSON_ORDER.indexOf(lessonId);
     if (index === -1) return true;
     if (index === 0) return true;
-    if (!hasSession) return false;
     const previousUnlocked = !!progress.lessonComplete[LESSON_ORDER[index - 1]];
     const moduleId = getModuleIdFromLesson(lessonId);
     return previousUnlocked && isModuleUnlocked(moduleId, { gauntletComplete: progress.gauntletComplete });
   }, [progress.lessonComplete, progress.gauntletComplete]);
 
-  const getFurthestUnlockedLesson = useCallback((hasSession: boolean) => {
+  const getFurthestUnlockedLesson = useCallback(() => {
     let furthest = LESSON_ORDER[0];
     for (const lessonId of LESSON_ORDER) {
-      if (isLessonUnlocked(lessonId, hasSession)) furthest = lessonId;
+      if (isLessonUnlocked(lessonId)) furthest = lessonId;
     }
     return furthest;
   }, [isLessonUnlocked]);

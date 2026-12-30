@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { getLessonData, FREE_LESSON_ID, VERDICT_OPTIONS, type DrillQuestion } from "@/data/courseData";
+import { getLessonData, FIRST_LESSON_ID, VERDICT_OPTIONS, type DrillQuestion } from "@/data/courseData";
 import { BrowserFrame } from "@/components/home/BrowserFrame";
 import { DemoQuestion, type DemoStep } from "@/components/home/DemoQuestion";
 
 /* Lesson 1.1's contrast pair: the same comeback lands on two different
    arguments, once as a dodge and once as a fair point. */
-const lesson = getLessonData(FREE_LESSON_ID)!;
+const lesson = getLessonData(FIRST_LESSON_ID)!;
 const pair = ["d1-p1", "d1-p2"].map(id => lesson.drillQuestions.find(q => q.id === id)!);
 
 const THE_MOVE = "You failed science at school.";

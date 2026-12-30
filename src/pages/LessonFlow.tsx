@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { CourseLoading, CourseShell, Segments } from "@/components/razor/CourseShell";
 import { useCourseProgress } from "@/contexts/CourseProgressContext";
-import { getLessonData, getLessonConcepts, getNextLessonId, getModuleIdFromLesson, getGauntletQuestions, modules, FREE_LESSON_ID, LESSON_MINUTES_ESTIMATE, type DrillQuestion, type WarzonePost } from "@/data/courseData";
+import { getLessonData, getLessonConcepts, getNextLessonId, getModuleIdFromLesson, getGauntletQuestions, modules, FIRST_LESSON_ID, LESSON_MINUTES_ESTIMATE, type DrillQuestion, type WarzonePost } from "@/data/courseData";
 import { ConceptExampleCard } from "@/components/ConceptExampleCard";
 import { ConceptClipCard } from "@/components/ConceptClipCard";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
@@ -27,11 +27,11 @@ const LessonFlow = () => {
 
   const lesson = getLessonData(lessonId || "");
 
-  if (lesson && !isLessonUnlocked(lesson.id, hasSession)) {
+  if (lesson && !isLessonUnlocked(lesson.id)) {
     // Don't call it locked until the login and saved progress have loaded, or a
     // refresh would send signed-in learners back to an earlier lesson.
     if (authLoading || (hasSession && !accountProgressLoaded)) return <CourseLoading />;
-    return <Navigate to={`/train/lesson/${getFurthestUnlockedLesson(hasSession)}`} replace />;
+    return <Navigate to={`/train/lesson/${getFurthestUnlockedLesson()}`} replace />;
   }
 
   if (!lesson) {
@@ -89,7 +89,7 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
   // auth to resolve so guest-only copy doesn't flash for signed-in users.
   const showPreview = !previewDone;
   const lessonBegun = !authLoading && previewDone;
-  const isFreeLessonForGuest = lesson.id === FREE_LESSON_ID && !hasSession;
+  const isFirstLessonForGuest = lesson.id === FIRST_LESSON_ID && !hasSession;
 
   // A lesson begins once per mount (the key on LessonFlowInner is the lesson
   // id, so navigating to a different lesson remounts and fires again): when
@@ -214,9 +214,9 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
             {/* LESSON INTRO */}
             {showPreview && !authLoading && (
               <div className="cs-screen cs-in" key="preview">
-                <h1>{lesson.id === FREE_LESSON_ID ? "Welcome to your first lesson!" : "Welcome back!"}</h1>
+                <h1>{lesson.id === FIRST_LESSON_ID ? "Welcome to your first lesson!" : "Welcome back!"}</h1>
                 <p className="cs-lede">
-                  {lesson.id === FREE_LESSON_ID
+                  {lesson.id === FIRST_LESSON_ID
                     ? `In this lesson you'll learn ${numberWord(concepts.length)} common ${conceptNoun}. Here's what's coming up:`
                     : `In this lesson you'll pick up ${numberWord(concepts.length)} new ${conceptNoun}. Here's what's coming up:`}
                 </p>
@@ -230,7 +230,7 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
                 </dl>
                 <div className="cs-foot is-intro">
                   <p className="cs-small">
-                    About {LESSON_MINUTES_ESTIMATE} minutes.{isFreeLessonForGuest && " No sign-up required."}
+                    About {LESSON_MINUTES_ESTIMATE} minutes.{isFirstLessonForGuest && " No sign-up required."}
                   </p>
                   <button type="button" className="rz-btn rz-btn-solid" onClick={() => setPreviewDone(true)}>Let&apos;s go</button>
                 </div>
@@ -496,20 +496,18 @@ const SummaryView = ({ lesson, hasSession, drillScore, warzoneScore, judged, was
   const gauntletComplete = !!progress.gauntletComplete[String(moduleId)];
   const nextLessonId = getNextLessonId(lesson.id);
   const gauntletPending = moduleLessonsComplete && hasGauntlet && !gauntletComplete;
-  const goToNextLesson = nextLessonId && hasSession && !gauntletPending;
+  const goToNextLesson = nextLessonId && !gauntletPending;
 
   const totalCorrect = (drillScore?.correct || 0) + (warzoneScore?.correct || 0);
   const totalQuestions = (drillScore?.total || 0) + (warzoneScore?.total || 0);
   const scorePercent = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
   const xpEarned = wasAlreadyComplete ? 0 : 50 + (scorePercent >= 80 ? 10 : 0);
 
-  const wallVisible = !hasSession && !!nextLessonId;
-
   useEffect(() => {
-    if (wallVisible) {
-      track({ name: "signup_wall_shown", props: { lesson_id: lesson.id } });
+    if (!hasSession) {
+      track({ name: "signup_prompt_shown", props: { lesson_id: lesson.id } });
     }
-  }, [wallVisible, lesson.id]);
+  }, [hasSession, lesson.id]);
 
   const handleCreateAccount = () => {
     // Send the learner straight into the signup form, and after they authenticate
@@ -536,15 +534,7 @@ const SummaryView = ({ lesson, hasSession, drillScore, warzoneScore, judged, was
         {lesson.concepts.map(c => <li key={c}>{c}</li>)}
       </ul>
 
-      {!hasSession && nextLessonId && (
-        <div className="cs-wall">
-          <h3>You&apos;ve just learned {lesson.concepts.length} new tactic{lesson.concepts.length > 1 ? "s" : ""}.</h3>
-          <p>Create a free account to unlock the rest of the course — your progress and XP from this lesson carry over.</p>
-          <button type="button" className="rz-btn rz-btn-solid" onClick={handleCreateAccount}>Create free account</button>
-        </div>
-      )}
-
-      {gauntletPending && hasSession && (
+      {gauntletPending && (
         <div className="cs-wall">
           <h3>Module {moduleId} Gauntlet Unlocked!</h3>
           <p>Pass or fail, completing it unlocks the next module.</p>
@@ -554,13 +544,20 @@ const SummaryView = ({ lesson, hasSession, drillScore, warzoneScore, judged, was
         </div>
       )}
 
-      {!(gauntletPending && hasSession) && (
+      {!gauntletPending && (
         <div className="cs-actions">
           {goToNextLesson ? (
             <button type="button" className="rz-btn rz-btn-solid" onClick={() => navigate(`/train/lesson/${nextLessonId}`)}>Next Lesson</button>
           ) : (
             <button type="button" className="rz-btn" onClick={() => navigate("/train")}>Back to Course</button>
           )}
+        </div>
+      )}
+
+      {!hasSession && (
+        <div className="cs-save">
+          <p>Your progress is saved in this browser. Create a free account and you can pick it up on another device.</p>
+          <button type="button" className="rz-textlink" onClick={handleCreateAccount}>Create free account</button>
         </div>
       )}
     </div>
