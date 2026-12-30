@@ -23,7 +23,7 @@ const features = [
   {
     title: "Learn the move",
     body: "Each tactic gets a plain name, an example you’ll recognise, and something to say back. And if there are times it’s actually fair, you’ll see those too.",
-    link: { to: "/learn/logical-fallacies/straw-man", label: "Read the Straw Man entry" },
+    link: { to: "/learn/logical-fallacies/straw-man", label: "Read the Straw Man entry in the Library" },
     demo: <LearnDemo />,
   },
   {
@@ -70,7 +70,7 @@ const Index = () => {
       <main>
         <section className="rz-intro">
           <h1><span>You&rsquo;re easier to fool </span><span>than you think.</span></h1>
-          <p className="rz-sub">Razor trains you to spot a bad argument, and to notice when the cheap shot is actually a fair point.</p>
+          <p className="rz-sub">Learn to recognise bad arguments, see through manipulation, and think for yourself.</p>
           <div className="rz-cta">
             <Link className="rz-btn" to="/train/lesson/1-1">Start Course</Link>
             <Link className="rz-btn rz-btn-quiet" to="/learn">Browse the Library</Link>
