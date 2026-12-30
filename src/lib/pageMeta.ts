@@ -64,7 +64,7 @@ const otherPages: PageMeta[] = [
   {
     path: "/train",
     title: "Course",
-    description: "Short lessons on spotting bad arguments. Try lesson 1 now, no sign-up required.",
+    description: "Short lessons on spotting bad arguments. No sign-up required.",
   },
   {
     path: "/train/lesson/1-1",

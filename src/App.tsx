@@ -7,7 +7,6 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { CourseProgressProvider } from "@/contexts/CourseProgressContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AnalyticsConsentBanner } from "@/components/AnalyticsConsentBanner";
-import { initAnalyticsIfConsented } from "@/lib/analytics";
 import "./styles/razor.css";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -62,12 +61,7 @@ const PageTitle = () => {
   return null;
 };
 
-const App = () => {
-  useEffect(() => {
-    initAnalyticsIfConsented();
-  }, []);
-
-  return (
+const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <CourseProgressProvider>
@@ -106,7 +100,6 @@ const App = () => {
       </CourseProgressProvider>
     </AuthProvider>
   </QueryClientProvider>
-  );
-};
+);
 
 export default App;
