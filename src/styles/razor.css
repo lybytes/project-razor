@@ -49,8 +49,11 @@ html { background: #0a0a0c; color-scheme: dark; scrollbar-color: #55565b #0a0a0c
 :is(.rz, .rz-consent, [role="dialog"]) :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .rz h1, .rz h2, .rz h3, .rz h4 { font-weight: 500; }
 
-/* ---- Header ---- */
-.rz-bar { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: min(1184px, 100% - 48px); height: 60px; margin: 18px auto 0; padding: 0 7px 0 24px; background: var(--raised); border: 1px solid #2b2c30; }
+/* ---- Header ----
+   It follows you down every page. Scroll padding keeps links, keyboard focus
+   and each new course card from landing underneath it. */
+html { scroll-padding-top: 84px; }
+.rz-bar { position: sticky; top: 12px; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: min(1184px, 100% - 48px); height: 60px; margin: 18px auto 0; padding: 0 7px 0 24px; background: var(--raised); border: 1px solid #2b2c30; }
 .rz-logo { display: inline-flex; align-items: center; gap: 11px; justify-self: start; min-height: 44px; font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
 .rz-mark { position: relative; width: 25px; height: 25px; }
 .rz-mark::before, .rz-mark::after { content: ""; position: absolute; inset: 0; background: currentColor; }

@@ -9,10 +9,6 @@
 .home .rz-announce :focus-visible { outline-color: var(--inverse-text); outline-offset: -4px; }
 
 .rz-top { position: relative; }
-/* The header follows you down the homepage. Scroll padding keeps links and
-   keyboard focus from landing underneath it. */
-.home .rz-bar { position: sticky; top: 12px; z-index: 10; }
-html:has(.home) { scroll-padding-top: 84px; }
 .rz-glow { position: absolute; inset: 0 0 auto; height: 1500px; overflow: hidden; pointer-events: none; }
 .rz-glow::before { content: ""; position: absolute; top: -30px; left: calc(50% - 250px); width: 1240px; height: 1240px; background: radial-gradient(closest-side, rgb(200 48 58 / .6), rgb(200 48 58 / .4) 30%, rgb(200 48 58 / .15) 62%, transparent); }
 
