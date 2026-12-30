@@ -56,6 +56,30 @@ export type Database = {
         }
         Relationships: []
       }
+      gauntlet_results: {
+        Row: {
+          completed_at: string
+          module_id: number
+          score: number
+          user_id: string
+          xp_awarded: boolean
+        }
+        Insert: {
+          completed_at?: string
+          module_id: number
+          score: number
+          user_id: string
+          xp_awarded?: boolean
+        }
+        Update: {
+          completed_at?: string
+          module_id?: number
+          score?: number
+          user_id?: string
+          xp_awarded?: boolean
+        }
+        Relationships: []
+      }
       progress: {
         Row: {
           completed_at: string
@@ -88,7 +112,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      record_gauntlet_result: {
+        Args: { p_module_id: number; p_passed: boolean; p_score: number }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never

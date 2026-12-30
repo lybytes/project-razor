@@ -1,263 +1,154 @@
-import { useEffect, useRef } from "react";
-import { Navigation } from "@/components/Navigation";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-import { motion, useMotionValue } from "motion/react";
-import { HeroBackground } from "@/components/HeroBackground";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { SiteHeader } from "@/components/razor/SiteHeader";
+import { HeroDemo } from "@/components/home/HeroDemo";
+import { LearnDemo, PracticeDemo, WildDemo } from "@/components/home/FeatureDemos";
+import { Exhibits } from "@/components/home/Exhibits";
+import { HomeFooter } from "@/components/home/HomeFooter";
+import { getGauntletQuestions, getLessonConcepts, getLessonData, modules, FIRST_LESSON_ID } from "@/data/courseData";
+import fallacies from "@/data/fallacies.json";
+import biases from "@/data/biases.json";
+import badFaith from "@/data/bad-faith.json";
+import "@/components/home/home.css";
 
-const easeOut = [0.23, 1, 0.32, 1] as const;
-const reveal = {
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-  transition: { duration: 0.5, ease: easeOut },
-} as const;
+// Counted from the data, so the page never claims more than is there.
+const libraryCount = fallacies.length + biases.length + badFaith.length;
+const lessons = modules.flatMap(m => m.lessons);
+const argumentCount =
+  lessons.reduce((n, l) => n + l.drillQuestions.length + l.warzonePosts.length, 0) +
+  modules.reduce((n, m) => n + getGauntletQuestions(m.id).length, 0);
+const firstLessonConcepts = getLessonConcepts(getLessonData(FIRST_LESSON_ID)!).map(c => c.name);
 
-const heroReveal = {
-  initial: { opacity: 0, y: 32 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, ease: easeOut },
-} as const;
-
-const stats = [
+const features = [
   {
-    stat: "50+ tactics",
-    desc: "A playbook of logical fallacies, cognitive biases and manipulation tactics used to influence conversations, opinions, and decisions.",
+    title: "Learn the move",
+    body: "Each tactic gets a plain name, an example you’ll recognise, and something to say back. And if there are times it’s actually fair, you’ll see those too.",
+    link: { to: "/learn/logical-fallacies/straw-man", label: "Read the Straw Man entry" },
+    demo: <LearnDemo />,
   },
   {
-    stat: "Seconds",
-    desc: "That's how quickly a bad argument can sink in. Learn to recognise the trick before you're fooled.",
+    title: "Practise the call",
+    body: "Spotting a tactic is the easy half. You also have to decide whether the point stands, and what you’d check before you believed it.",
+    link: { to: "/train", label: "See all the lessons" },
+    demo: <PracticeDemo />,
   },
   {
-    stat: "Rarely taught",
-    desc: "Most people are never taught how arguments work or how easily they can be manipulated. Don't be one of them.",
+    title: "Meet it in the wild",
+    body: "Posts and comments, with the messy context left in. Read what they’re replying to first, because that’s often what decides it.",
+    link: { to: "/train/lesson/1-1", label: "Try three in lesson 1" },
+    demo: <WildDemo />,
   },
 ];
 
-const steps = [
-  {
-    num: "01",
-    title: "Learn the tactics",
-    desc: "In our course, each lesson is bite-size and introduces 2–3 logical fallacies or manipulation tactics with clear explanations, memorable examples, and practical ways to call them out.",
-  },
-  {
-    num: "02",
-    title: "Train on real arguments",
-    desc: "Put your knowledge to the test by practicing spotting flawed reasoning in real-world examples, from social media posts and comment sections to advertisements and political debates. We'll train you for the real world.",
-  },
-  {
-    num: "03",
-    title: "Build the reflex",
-    desc: "By introducing progressively harder exercises, we'll help turn conscious analysis into instinct. We firmly believe that the more you practice, the faster you'll be able to recognise these fallacies and tactics.",
-  },
-];
-
-const learnCards = [
-  {
-    title: "Logical Fallacies",
-    desc: "Flawed reasoning disguised as sound argument. From straw men and false dilemmas to slippery slopes and personal attacks, explore the reasoning errors that make bad arguments seem convincing.",
-    link: "/learn/logical-fallacies",
-    linkText: "Explore Fallacies",
-  },
-  {
-    title: "Cognitive Biases",
-    desc: "The mental shortcuts that shape how you and those around you think. Your brain relies on shortcuts that can distort judgment and make you vulnerable to manipulation. Explore confirmation bias, anchoring, availability bias, and more.",
-    link: "/learn/cognitive-biases",
-    linkText: "Explore Biases",
-  },
-  {
-    title: "Bad-Faith Tactics",
-    desc: "When the goal is winning, not the truth. Recognise tactics commonly used to derail discussion, distort reality, and avoid accountability, from gaslighting and whataboutism to moving the goalposts.",
-    link: "/learn/bad-faith-arguments",
-    linkText: "Explore Tactics",
-  },
+const questions = [
+  { q: "Do I need an account?", a: "No. You can do the whole course without one, and your progress is saved in your browser. A free account lets you pick it up on another device." },
+  { q: "Does it cost anything?", a: "No. There’s nothing to pay for, and we don’t collect payment details." },
+  { q: "Whose side is it on?", a: "Nobody’s. You’ll see bad arguments from across the political spectrum, because no side has a monopoly on them." },
+  { q: "If I spot a fallacy, are they wrong?", a: "Not necessarily. A true claim can be badly argued. That’s why Razor asks whether the point holds up, not just what the move is called." },
+  { q: "Are the examples real?", a: "In the Wild and Gauntlet posts each name their source. Where we made the situation up, the card says “Illustrative scenario”." },
+  { q: "Will my progress carry over if I sign up later?", a: "Yes, if you sign up and confirm your email in the same browser. It won’t follow you to a different one." },
 ];
 
 const Index = () => {
-  const heroRef = useRef<HTMLElement>(null);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
+  const { hash } = useLocation();
+  // Arriving from another page's "Questions" link: the router doesn't scroll to hashes.
   useEffect(() => {
-    if (heroRef.current) {
-      const rect = heroRef.current.getBoundingClientRect();
-      mouseX.set(rect.width / 2);
-      mouseY.set(rect.height / 2);
-    }
-  }, [mouseX, mouseY]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left);
-    mouseY.set(e.clientY - rect.top);
-  };
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, [hash]);
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
+  <div className="rz home">
+    <div className="rz-announce">
+      <b>Module 2</b>
+      <span>Playing on Feelings<i>: when mockery and the crowd stand in for an argument</i></span>
+      <Link to="/train">See the course&nbsp;→</Link>
+    </div>
 
+    <div className="rz-top">
+      <div className="rz-glow" aria-hidden="true" />
+      <SiteHeader />
       <main>
-        {/* Hero */}
-        <section
-          ref={heroRef}
-          onMouseMove={handleMouseMove}
-          className="relative min-h-[100dvh] flex items-center pt-24 pb-16 overflow-hidden"
-        >
-          <HeroBackground mouseX={mouseX} mouseY={mouseY} />
-          <div className="relative z-10 w-full container mx-auto px-4">
-           <div className="max-w-5xl mx-auto">
-           <div className="max-w-4xl">
-            <motion.span
-              className="inline-block text-xs sm:text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-6"
-              {...heroReveal}
-              transition={{ ...heroReveal.transition, delay: 0 }}
-            >
-              Intellectual Self-Defence
-            </motion.span>
-
-            <motion.h1
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-8 tracking-tighter leading-[1.05]"
-              {...heroReveal}
-              transition={{ ...heroReveal.transition, delay: 0.08 }}
-            >
-              You&apos;re easier to{" "}
-              <span className="text-primary">fool</span> than you think.
-            </motion.h1>
-
-            <motion.p
-              className="text-lg sm:text-xl text-muted-foreground max-w-2xl mb-4 leading-relaxed"
-              {...heroReveal}
-              transition={{ ...heroReveal.transition, delay: 0.16 }}
-            >
-              From straw men to ad hominem attacks, fallacies are everywhere. Most people don&apos;t recognise any. Don&apos;t be one of them.
-            </motion.p>
-
-            <motion.p
-              className="text-lg sm:text-xl text-foreground font-medium max-w-2xl mb-10 leading-relaxed"
-              {...heroReveal}
-              transition={{ ...heroReveal.transition, delay: 0.2 }}
-            >
-              Razor is training for intellectual self-defence, so you never fall for flawed arguments.
-            </motion.p>
-
-            <motion.div
-              className="flex flex-col sm:flex-row sm:items-start gap-4"
-              {...heroReveal}
-              transition={{ ...heroReveal.transition, delay: 0.28 }}
-            >
-              <div className="flex flex-col gap-2">
-                <Button size="lg" asChild className="rounded-full px-8 h-12 text-base">
-                  <Link to="/train/lesson/1-1">
-                    Start Course <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <p className="text-sm text-muted-foreground text-center">Try lesson 1 now, no sign-up required.</p>
-              </div>
-              <Button size="lg" variant="outline" asChild className="rounded-full px-8 h-12 text-base">
-                <Link to="/learn">Browse the Library</Link>
-              </Button>
-            </motion.div>
-           </div>
-           </div>
+        <section className="rz-intro">
+          <h1><span>You&rsquo;re easier to fool </span><span>than you think.</span></h1>
+          <p className="rz-sub">Razor trains you to spot a bad argument, and to notice when the cheap shot is actually a fair point.</p>
+          <div className="rz-cta">
+            <Link className="rz-btn" to="/train/lesson/1-1">Start Course</Link>
+            <Link className="rz-btn rz-btn-quiet" to="/learn">Browse the Library</Link>
+            <p>No sign-up required.</p>
           </div>
         </section>
 
-        {/* Problem Statement */}
-        <section className="container mx-auto px-4 py-20 sm:py-28">
-          <motion.div className="max-w-5xl mx-auto" {...reveal}>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-12 tracking-tight">Why this matters</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6">
-              {stats.map((card, i) => (
-                <div key={i} className="pt-6 border-t border-border">
-                  <p className="text-3xl sm:text-4xl font-bold text-foreground mb-3">{card.stat}</p>
-                  <p className="text-base text-muted-foreground leading-relaxed">{card.desc}</p>
-                </div>
-              ))}
+        <HeroDemo />
+
+        <div className="rz-proof">
+          <p>Independent. Not funded by any party, campaign or advocacy organisation.</p>
+          <dl>
+            <div><dt>tactics and biases</dt><dd>{libraryCount}</dd></div>
+            <div><dt>lessons</dt><dd>{lessons.length}</dd></div>
+            <div><dt>arguments to judge</dt><dd>{argumentCount}</dd></div>
+          </dl>
+        </div>
+
+        <section className="rz-band" aria-labelledby="how">
+          <div className="rz-head rz-head-centre">
+            <h2 id="how">Name it. Then judge it.</h2>
+            <p>Shouting &ldquo;straw man!&rdquo; doesn&rsquo;t win anything. Every lesson takes you from the name of a move to whether it matters.</p>
+          </div>
+          {features.map(f => (
+            <div className="rz-feature" key={f.title}>
+              <div className="rz-feature-text">
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
+                <Link className="rz-textlink" to={f.link.to}>{f.link.label}</Link>
+              </div>
+              {f.demo}
             </div>
-          </motion.div>
+          ))}
         </section>
 
-        {/* How It Works */}
-        <section className="container mx-auto px-4 py-20 sm:py-28">
-          <motion.div className="max-w-5xl mx-auto" {...reveal}>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-16 tracking-tight">How Razor works</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-12 sm:gap-8">
-              {steps.map((step, i) => (
-                <div key={i} className="relative">
-                  <span className="absolute -top-8 left-0 text-7xl font-bold text-muted-foreground/20 select-none">
-                    {step.num}
-                  </span>
-                  <div className="relative pt-6">
-                    <h3 className="text-lg sm:text-xl font-bold mb-3">{step.title}</h3>
-                    <p className="text-base text-muted-foreground leading-relaxed">{step.desc}</p>
-                  </div>
-                </div>
-              ))}
+        <section className="rz-band" aria-labelledby="exhibits">
+          <div className="rz-head">
+            <h2 id="exhibits">Three people who&rsquo;d like a word</h2>
+            <p>Illustrative posts from lesson 1. Make up your mind before you look.</p>
+          </div>
+          <Exhibits />
+        </section>
+
+        <section className="rz-band" aria-labelledby="start">
+          <div className="rz-head">
+            <h2 id="start">Pick your way in</h2>
+          </div>
+          <div className="rz-ways">
+            <div className="rz-way">
+              <h3>Lesson 1</h3>
+              <p>Two tactics to start with: {firstLessonConcepts.join(" and ")}. No sign-up required.</p>
+              <Link className="rz-btn" to="/train/lesson/1-1">Start Course</Link>
             </div>
-          </motion.div>
-        </section>
-
-        {/* Knowledge Library */}
-        <section className="container mx-auto px-4 py-20 sm:py-28">
-          <motion.div className="max-w-5xl mx-auto" {...reveal}>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-12 tracking-tight">Knowledge Library</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {learnCards.map((card, i) => (
-                <Card
-                  key={i}
-                  className="p-6 border border-border bg-card rounded-xl hover:border-primary/50 hover:-translate-y-0.5 transition-all duration-300"
-                >
-                  <h3 className="text-lg sm:text-xl font-bold mb-3">{card.title}</h3>
-                  <p className="text-base text-muted-foreground mb-6 leading-relaxed">{card.desc}</p>
-                  <Link
-                    to={card.link}
-                    className="inline-flex items-center text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-                  >
-                    {card.linkText} <ArrowRight className="ml-1 h-4 w-4" />
-                  </Link>
-                </Card>
-              ))}
+            <div className="rz-way">
+              <h3>The Library</h3>
+              <p>All {libraryCount} tactics and biases, to read in any order.</p>
+              <Link className="rz-btn" to="/learn">Browse the Library</Link>
             </div>
-          </motion.div>
+            <div className="rz-way">
+              <h3>The Gauntlet</h3>
+              <p>{getGauntletQuestions(1).length} posts mixing every tactic in Module 1. Opens when you&rsquo;ve finished its lessons.</p>
+              <Link className="rz-btn" to="/train">See what&rsquo;s before it</Link>
+            </div>
+          </div>
         </section>
 
-        {/* Motivational Banner */}
-        <section className="py-20 sm:py-28 border-y border-border/50 bg-gradient-to-br from-primary/[0.04] to-transparent">
-          <motion.div
-            className="mx-auto px-4 max-w-[66rem]"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, ease: easeOut }}
-          >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground leading-snug mb-4 tracking-tight">
-              Try the first lesson
-            </h2>
-            <p className="text-lg text-muted-foreground mb-8 max-w-2xl">
-              Two tactics, a few quick scenarios, then some posts like the ones you&apos;d see online to test yourself on.
-            </p>
-            <Button size="lg" asChild className="rounded-full px-8 h-12 text-base">
-              <Link to="/train/lesson/1-1">Start Course</Link>
-            </Button>
-            <p className="text-sm text-muted-foreground mt-3">Try lesson 1 now, no sign-up required.</p>
-          </motion.div>
+        <section className="rz-band" id="questions" aria-labelledby="questions-title">
+          <div className="rz-head">
+            <h2 id="questions-title">Fair questions</h2>
+          </div>
+          <dl className="rz-faq">
+            {questions.map(({ q, a }) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}
+          </dl>
         </section>
-
-        {/* Footer */}
-        <footer className="py-10 text-center">
-          <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Project Razor · Built to make the world think more clearly
-          </p>
-          <nav className="mt-3 flex items-center justify-center gap-6">
-            <Link to="/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">About</Link>
-            <Link to="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy</Link>
-            <Link to="/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Terms</Link>
-          </nav>
-        </footer>
       </main>
+      <HomeFooter />
     </div>
+  </div>
   );
 };
 

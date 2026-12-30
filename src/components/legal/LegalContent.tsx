@@ -8,11 +8,11 @@ export const TERMS_TITLE = "Terms of Service";
 export const LEGAL_LAST_UPDATED = "15 September 2026";
 const PRIVACY_LAST_UPDATED = "26 December 2026";
 
-const sectionH2 = "text-xl font-bold text-foreground mb-2";
-const bodyText = "text-foreground/90 leading-relaxed";
+const sectionH2 = "text-xl md:text-xl font-medium text-foreground mb-2";
+const bodyText = "text-muted-foreground leading-relaxed";
 
 const Email = () => (
-  <a href="mailto:lybi@tcd.ie" className="text-primary hover:underline">lybi@tcd.ie</a>
+  <a href="mailto:lybi@tcd.ie" className="text-foreground underline underline-offset-4">lybi@tcd.ie</a>
 );
 
 export const PrivacyBody = () => (
@@ -77,7 +77,7 @@ export const PrivacyBody = () => (
         <li><strong>Vercel</strong> — application hosting.</li>
         <li><strong>Cloudflare (Turnstile)</strong> — bot and spam protection at signup.</li>
         <li><strong>PostHog</strong> — product analytics, only where you have consented.</li>
-        <li><strong>YouTube (Google)</strong> — some lessons include a video clip. Nothing loads from YouTube until you press play; when you do, Google receives data such as your IP address and may store data on your device, under its own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">privacy policy</a>.</li>
+        <li><strong>YouTube (Google)</strong> — some lessons include a video clip. Nothing loads from YouTube until you press play; when you do, Google receives data such as your IP address and may store data on your device, under its own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-4">privacy policy</a>.</li>
       </ul>
       <p className={`${bodyText} mt-2`}>We aim to use EU/UK data regions where offered.</p>
     </section>

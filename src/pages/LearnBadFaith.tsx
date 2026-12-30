@@ -1,20 +1,15 @@
-import { Navigation } from "@/components/Navigation";
-import { PageShell } from "@/components/PageShell";
-import ConceptLibraryGrid from "@/components/ConceptLibraryGrid";
+import ConceptLibraryList from "@/components/ConceptLibraryList";
 import badFaith from "@/data/bad-faith.json";
 import type { Concept } from "@/data/concepts";
 
 const LearnBadFaith = () => (
-  <PageShell>
-    <Navigation />
-    <ConceptLibraryGrid
-      title="Bad-Faith Tactics"
-      subtitle="tactics • Manipulative strategies used in dishonest debate"
-      concepts={badFaith as Concept[]}
-      basePath="/learn/bad-faith-arguments"
-      searchPlaceholder="Search tactics..."
-    />
-  </PageShell>
+  <ConceptLibraryList
+    title="Bad-Faith Tactics"
+    noun="tactics"
+    description="Manipulative strategies used in dishonest debate."
+    concepts={badFaith as Concept[]}
+    basePath="/learn/bad-faith-arguments"
+  />
 );
 
 export default LearnBadFaith;

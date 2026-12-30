@@ -1,13 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Navigation } from "@/components/Navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { PageShell } from "@/components/PageShell";
+import { Field } from "@/components/razor/Field";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useAuth } from "@/contexts/AuthContext";
-import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
 import { consumePostAuthRedirect } from "@/lib/postAuthRedirect";
@@ -46,8 +43,6 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
@@ -92,16 +87,6 @@ const Auth = () => {
       signupStartedRef.current = true;
       track({ name: "signup_started" });
     }
-  };
-
-  const resetForm = () => {
-    setEmail("");
-    setPassword("");
-    setConfirmPassword("");
-    setName("");
-    setShowPassword(false);
-    setShowConfirmPassword(false);
-    setErrors({});
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -226,166 +211,108 @@ const Auth = () => {
     setLoading(false);
   };
 
-  const PasswordToggle = ({
-    show,
-    onClick,
-  }: {
-    show: boolean;
-    onClick: () => void;
-  }) => (
-    <button
-      type="button"
-      onClick={onClick}
-      className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center h-11 w-11 text-muted-foreground hover:text-foreground transition-colors"
-      aria-label={show ? "Hide password" : "Show password"}
-    >
-      {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-    </button>
-  );
-
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
+    <PageShell showStart={false}>
+      <div className="pg-form-page">
+        <div>
+          <h1>{isSignUp ? "Create Account" : "Welcome Back"}</h1>
+          <p className="pg-lede">
+            {isSignUp ? "Join to track your reasoning progress" : "Sign in to continue your streak"}
+          </p>
+        </div>
 
-      <main className="container mx-auto px-4 py-8 sm:py-16">
-        <div className="max-w-md mx-auto">
-          <div className="text-center mb-6 sm:mb-8 opacity-0 animate-fade-up">
-            <h1 className="text-2xl sm:text-4xl font-bold text-foreground mb-2">
-              {isSignUp ? "Create Account" : "Welcome Back"}
-            </h1>
-            <p className="text-muted-foreground">
-              {isSignUp
-                ? "Join to track your reasoning progress"
-                : "Sign in to continue your streak"}
-            </p>
-          </div>
+        <div className="pg-panel">
+          {notice && <div role="status" className="pg-notice">{notice}</div>}
 
-          <div className="bg-card border border-border rounded-lg p-5 sm:p-8 opacity-0 animate-fade-up" style={{ animationDelay: "100ms" }}>
-            {notice && (
-              <div
-                role="status"
-                className="mb-5 rounded-lg border border-primary/30 bg-primary/10 p-4 text-sm text-foreground"
-              >
-                {notice}
+          <form onSubmit={isSignUp ? handleSignUp : handleSignIn}>
+            <Field
+              id="email"
+              label="Email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => { markSignupStarted(); setNotice(null); setEmail(e.target.value); }}
+              placeholder="you@example.com"
+              error={errors.email}
+            />
+            <Field
+              id="password"
+              label="Password"
+              type="password"
+              autoComplete={isSignUp ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => { markSignupStarted(); setPassword(e.target.value); }}
+              placeholder="••••••••"
+              error={errors.password}
+            />
+            {!isSignUp && (
+              <div className="pg-forgot">
+                <button type="button" className="rz-textlink" onClick={handleForgotPassword} disabled={loading}>
+                  Forgot password?
+                </button>
               </div>
             )}
-            <form onSubmit={isSignUp ? handleSignUp : handleSignIn} className="space-y-4">
-              <div>
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => { markSignupStarted(); setNotice(null); setEmail(e.target.value); }}
-                  placeholder="you@example.com"
-                  className={errors.email ? "border-red-500" : ""}
+
+            {isSignUp && (
+              <>
+                <Field
+                  id="confirmPassword"
+                  label="Re-enter password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => { markSignupStarted(); setConfirmPassword(e.target.value); }}
+                  placeholder="••••••••"
+                  error={errors.confirmPassword}
                 />
-                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
-              </div>
+                <Field
+                  id="name"
+                  label="Display Name"
+                  autoComplete="nickname"
+                  value={name}
+                  onChange={(e) => { markSignupStarted(); setName(e.target.value); }}
+                  placeholder="Your name"
+                  maxLength={30}
+                  error={errors.name}
+                />
+              </>
+            )}
 
-              <div>
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => { markSignupStarted(); setPassword(e.target.value); }}
-                    placeholder="••••••••"
-                    className={errors.password ? "border-red-500 pr-11" : "pr-11"}
-                  />
-                  <PasswordToggle show={showPassword} onClick={() => setShowPassword(!showPassword)} />
-                </div>
-                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
-                {!isSignUp && (
-                  <button
-                    type="button"
-                    onClick={handleForgotPassword}
-                    disabled={loading}
-                    className="text-primary hover:underline text-sm mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Forgot password?
-                  </button>
-                )}
-              </div>
+            {isTurnstileEnabled() && <Turnstile key={captchaKey} onToken={setCaptchaToken} />}
 
-              {isSignUp && (
-                <>
-                  <div>
-                    <Label htmlFor="confirmPassword">Re-enter password</Label>
-                    <div className="relative">
-                      <Input
-                        id="confirmPassword"
-                        type={showConfirmPassword ? "text" : "password"}
-                        value={confirmPassword}
-                        onChange={(e) => { markSignupStarted(); setConfirmPassword(e.target.value); }}
-                        placeholder="••••••••"
-                        className={errors.confirmPassword ? "border-red-500 pr-11" : "pr-11"}
-                      />
-                      <PasswordToggle
-                        show={showConfirmPassword}
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      />
-                    </div>
-                    {errors.confirmPassword && (
-                      <p className="text-red-500 text-sm mt-1">{errors.confirmPassword}</p>
-                    )}
-                  </div>
+            <button type="submit" className="rz-btn rz-btn-solid" disabled={loading}>
+              {loading ? "Loading..." : isSignUp ? "Create Account" : "Sign In"}
+            </button>
 
-                  <div>
-                    <Label htmlFor="name">Display Name</Label>
-                    <Input
-                      id="name"
-                      type="text"
-                      value={name}
-                      onChange={(e) => { markSignupStarted(); setName(e.target.value); }}
-                      placeholder="Your name"
-                      maxLength={30}
-                      className={errors.name ? "border-red-500" : ""}
-                    />
-                    {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
-                  </div>
-                </>
-              )}
+            {isSignUp && (
+              <p className="pg-legal">
+                By creating an account you agree to our{" "}
+                <button type="button" onClick={() => setLegalDoc("terms")}>Terms</button>{" "}
+                and{" "}
+                <button type="button" onClick={() => setLegalDoc("privacy")}>Privacy Policy</button>.
+              </p>
+            )}
+          </form>
 
-              {isTurnstileEnabled() && <Turnstile key={captchaKey} onToken={setCaptchaToken} />}
-
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Loading..." : isSignUp ? "Create Account" : "Sign In"}
-                {!loading && <ArrowRight className="ml-2 h-4 w-4" />}
-              </Button>
-
-              {isSignUp && (
-                <p className="text-xs text-muted-foreground text-center">
-                  By creating an account you agree to our{" "}
-                  <button type="button" onClick={() => setLegalDoc("terms")} className="text-primary hover:underline">Terms</button>{" "}
-                  and{" "}
-                  <button type="button" onClick={() => setLegalDoc("privacy")} className="text-primary hover:underline">Privacy Policy</button>.
-                </p>
-              )}
-            </form>
-
-            <div className="mt-6 text-center">
-              <button
-                onClick={() => {
-                  setIsSignUp(!isSignUp);
-                  setErrors({});
-                  setNotice(null);
-                  signupStartedRef.current = false;
-                }}
-                className="text-primary hover:underline text-sm"
-              >
-                {isSignUp
-                  ? "Already have an account? Sign in"
-                  : "Don't have an account? Sign up"}
-              </button>
-            </div>
+          <div className="pg-switch">
+            <button
+              type="button"
+              className="rz-textlink"
+              onClick={() => {
+                setIsSignUp(!isSignUp);
+                setErrors({});
+                setNotice(null);
+                signupStartedRef.current = false;
+              }}
+            >
+              {isSignUp ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
+            </button>
           </div>
         </div>
-      </main>
+      </div>
 
       <LegalModal doc={legalDoc} onOpenChange={(open) => { if (!open) setLegalDoc(null); }} />
-    </div>
+    </PageShell>
   );
 };
 

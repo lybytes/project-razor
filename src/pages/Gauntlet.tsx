@@ -1,12 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { Navigation } from "@/components/Navigation";
-import { PageShell } from "@/components/PageShell";
-import { useCourseProgress } from "@/contexts/CourseProgressContext";
+import { CourseLoading, CourseShell, Segments } from "@/components/razor/CourseShell";
+import { useAuth } from "@/contexts/AuthContext";
+import { GAUNTLET_PASS_SCORE, useCourseProgress } from "@/contexts/CourseProgressContext";
 import { getGauntletQuestions, modules, getNextLessonId, type WarzonePost } from "@/data/courseData";
-import { Button } from "@/components/ui/button";
-import { motion, AnimatePresence } from "motion/react";
-import { ChevronRight, Trophy, Shield, RotateCcw, Target, X } from "lucide-react";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { CardSteps, type StepKind } from "@/components/CardSteps";
 import { PostHeader, PostCounter } from "@/components/PostCard";
@@ -17,18 +14,26 @@ const Gauntlet = () => {
   const moduleId = moduleIdParam || "1";
   const moduleNum = parseInt(moduleId, 10) || 1;
   const navigate = useNavigate();
-  const { progress, completeGauntlet, isModuleUnlocked } = useCourseProgress();
+  const { hasSession, loading: authLoading } = useAuth();
+  const { progress, accountProgressLoaded, completeGauntlet, isModuleUnlocked } = useCourseProgress();
   const questions = getGauntletQuestions(moduleNum);
 
   const [started, setStarted] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [xpEarned, setXpEarned] = useState(0);
   const [missedConcepts, setMissedConcepts] = useState<string[]>([]);
   const [judged, setJudged] = useState<JudgedTally>(EMPTY_TALLY);
-  const contentRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const hasMoved = useRef(false);
 
   useEffect(() => {
+    // Leave the page where it is on arrival, so the site header stays in view.
+    if (!hasMoved.current) {
+      hasMoved.current = true;
+      return;
+    }
     if (!contentRef.current) return;
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     contentRef.current.scrollIntoView({ block: "start", behavior: prefersReducedMotion ? "auto" : "smooth" });
@@ -40,31 +45,40 @@ const Gauntlet = () => {
 
   if (questions.length === 0) {
     return (
-      <PageShell>
-        <Navigation />
-        <main className="container mx-auto px-4 py-16 text-center">
-          <Shield className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-foreground mb-2">Gauntlet Unavailable</h1>
-          <p className="text-muted-foreground mb-6">There is no gauntlet for this module yet.</p>
-          <Button asChild><Link to="/train">Back to Course</Link></Button>
+      <CourseShell>
+        <main className="cs-page is-lesson">
+          <div className="cs-app is-solo">
+            <div className="cs-main">
+              <div className="cs-centre">
+                <h1>Gauntlet Unavailable</h1>
+                <p className="cs-lede">There is no gauntlet for this module yet.</p>
+                <div className="cs-actions"><Link className="rz-btn" to="/train">Back to Course</Link></div>
+              </div>
+            </div>
+          </div>
         </main>
-      </PageShell>
+      </CourseShell>
     );
   }
 
   if (!moduleLessonsComplete) {
+    if (authLoading || (hasSession && !accountProgressLoaded)) return <CourseLoading />;
     return (
-      <PageShell>
-        <Navigation />
-        <main className="container mx-auto px-4 py-16 text-center">
-          <Shield className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-foreground mb-2">Gauntlet Locked</h1>
-          <p className="text-muted-foreground mb-6">
-            Complete all {moduleData?.lessons.length ?? 0} lessons in Module {moduleNum} to unlock this Gauntlet.
-          </p>
-          <Button asChild><Link to="/train">Back to Course</Link></Button>
+      <CourseShell>
+        <main className="cs-page is-lesson">
+          <div className="cs-app is-solo">
+            <div className="cs-main">
+              <div className="cs-centre">
+                <h1>Gauntlet Locked</h1>
+                <p className="cs-lede">
+                  Complete all {moduleData?.lessons.length ?? 0} lessons in Module {moduleNum} to unlock this Gauntlet.
+                </p>
+                <div className="cs-actions"><Link className="rz-btn" to="/train">Back to Course</Link></div>
+              </div>
+            </div>
+          </div>
         </main>
-      </PageShell>
+      </CourseShell>
     );
   }
 
@@ -93,50 +107,53 @@ const Gauntlet = () => {
 
   const post = questions[currentIndex];
 
+  const passed = correctCount >= GAUNTLET_PASS_SCORE;
+
   const handleNext = () => {
     if (currentIndex + 1 < questions.length) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      completeGauntlet(moduleId, correctCount);
+      setXpEarned(completeGauntlet(moduleId, correctCount, passed));
       setFinished(true);
     }
   };
 
-  const passed = correctCount >= 6;
   const totalQuestions = questions.length;
   const nextModule = modules.find(m => m.id === moduleNum + 1);
   const nextModuleUnlocked = nextModule ? isModuleUnlocked(nextModule.id) : false;
 
+  const results = (
+    <dl className="cs-stats">
+      <div><dt>Moves spotted</dt><dd>{correctCount}/{totalQuestions}</dd></div>
+      {judged.verdictTotal > 0 && <div><dt>Judged correctly</dt><dd>{judged.verdictCorrect}/{judged.verdictTotal}</dd></div>}
+      {xpEarned > 0 && <div><dt>XP earned</dt><dd>+{xpEarned}</dd></div>}
+    </dl>
+  );
+
   return (
-    <PageShell>
-      <Navigation />
+    <CourseShell>
+      <main className="cs-page is-lesson">
+        <div className="cs-app is-solo" ref={contentRef}>
+          <div className="cs-main">
+            {!started && !finished && (
+              <div className="cs-screen cs-in">
+                <div className="cs-centre">
+                  <p className="cs-soft">Module {moduleNum}</p>
+                  <h1 className="cs-name">Gauntlet</h1>
+                  <p className="cs-lede">{questions.length} posts, mixing every tactic from Module {moduleNum}. They&apos;re messier than the lessons, so read the context first.</p>
+                  <p className="cs-lede">Pass or fail, finishing it unlocks the next module.</p>
+                </div>
+                <div className="cs-foot is-single">
+                  <button type="button" className="rz-btn rz-btn-solid" onClick={() => setStarted(true)}>Begin Gauntlet</button>
+                </div>
+              </div>
+            )}
 
-      <main ref={contentRef} className="container mx-auto px-4 py-8 max-w-2xl flex-1 flex flex-col scroll-mt-24">
-        {!started && !finished && (
-          <div className="text-center py-16 animate-fade-up">
-            <Trophy className="w-16 h-16 text-warning mx-auto mb-6" />
-            <h1 className="text-3xl font-bold text-foreground mb-3">Module {moduleNum} Gauntlet</h1>
-            <p className="text-lg text-muted-foreground mb-2">{questions.length} posts, mixing every tactic from Module {moduleNum}.</p>
-            <p className="text-sm text-warning/80 mb-8">They&apos;re messier than the lessons, so read the context first. Pass or fail, finishing it unlocks the next module.</p>
-            <Button size="lg" onClick={() => setStarted(true)}>
-              Begin Gauntlet <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          </div>
-        )}
-
-        {started && !finished && (
-          <div>
-            <p className="text-sm text-muted-foreground mb-6">Question {currentIndex + 1} of {questions.length}</p>
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentIndex}
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -20, scale: 0.98 }}
-                transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-              >
-                <div className="rounded-xl border border-border bg-card p-5 sm:p-8">
+            {started && !finished && (
+              <>
+                <Segments current={currentIndex} total={totalQuestions} />
+                <div className="cs-screen cs-in" key={currentIndex}>
+                  <p className="cs-source">Question {currentIndex + 1} of {totalQuestions}</p>
                   <PostHeader post={post} />
                   <CardSteps
                     key={post.id}
@@ -148,114 +165,45 @@ const Gauntlet = () => {
                     onNext={handleNext}
                   />
                 </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        )}
+              </>
+            )}
 
-        {finished && (
-          <motion.div
-            className="flex-1 flex flex-col items-center justify-center min-h-[calc(100vh-12rem)] py-12 text-center"
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-          >
-            {passed ? (
-              <div className="max-w-xl w-full">
-                <motion.div
-                  className="relative w-24 h-24 mx-auto mb-8"
-                  initial={{ scale: 0.8, rotate: -8, opacity: 0 }}
-                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 16, delay: 0.1 }}
-                >
-                  <div className="absolute inset-0 rounded-full bg-warning/10 blur-xl" />
-                  <div className="relative w-24 h-24 rounded-full bg-warning/10 border border-warning/30 flex items-center justify-center">
-                    <Trophy className="w-12 h-12 text-warning" />
-                  </div>
-                </motion.div>
-
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
-                  Module {moduleNum} complete
-                </p>
-                <h2 className="text-4xl sm:text-5xl font-bold text-foreground mb-4 tracking-tight">
-                  {moduleData?.title}
-                </h2>
-                <p className="text-lg text-muted-foreground mb-8 max-w-md mx-auto leading-relaxed">
-                  You passed the gauntlet and earned <span className="text-foreground font-medium">+500 XP</span>. {describeTallies(correctCount, totalQuestions, judged)}
-                </p>
-
-                {missedConcepts.length > 0 && (
-                  <div className="mb-8 max-w-md mx-auto">
-                    <p className="text-sm text-muted-foreground mb-3">Still worth reviewing:</p>
-                    <div className="flex flex-wrap justify-center gap-2">
-                      {missedConcepts.map(c => (
-                        <span key={c} className="text-xs px-3 py-1 rounded-full bg-muted border border-border text-foreground">
-                          {c}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                  {nextModuleUnlocked && nextModule ? (
-                    <Button size="lg" onClick={() => navigate(`/train/lesson/${nextModule.lessons[0]?.id}`)} className="rounded-full h-12 px-8">
-                      Start Module {nextModule.id}: {nextModule.title} <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
-                  ) : nextLessonId ? (
-                    <Button size="lg" onClick={() => navigate(`/train/lesson/${nextLessonId}`)} className="rounded-full h-12 px-8">
-                      Continue Training <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
-                  ) : null}
-                  <Button size="lg" variant="outline" onClick={() => navigate("/train")} className="rounded-full h-12 px-8">
-                    Back to Course
-                  </Button>
-                </div>
-
-                <Button variant="ghost" onClick={handleRestart} className="mt-6 text-muted-foreground hover:text-foreground">
-                  <RotateCcw className="w-4 h-4 mr-2" /> Replay Gauntlet
-                </Button>
-              </div>
-            ) : (
-              <div className="max-w-xl w-full">
-                <div className="w-20 h-20 rounded-full bg-muted/50 border border-border flex items-center justify-center mx-auto mb-6">
-                  <Target className="w-10 h-10 text-muted-foreground" />
-                </div>
-                <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-3 tracking-tight">Keep going</h2>
-                <p className="text-lg text-muted-foreground mb-2">
+            {finished && (
+              <div className="cs-screen cs-in">
+                {passed && <p className="cs-soft">Module {moduleNum} complete</p>}
+                <h1 className="cs-name">{passed ? moduleData?.title : "Keep going"}</h1>
+                <p className="cs-lede">
+                  {passed ? "You passed the gauntlet." : `You need ${GAUNTLET_PASS_SCORE}/${totalQuestions} to pass. Review the missed concepts and try again.`}{" "}
                   {describeTallies(correctCount, totalQuestions, judged)}
                 </p>
-                <p className="text-muted-foreground mb-8">
-                  You need 6/{totalQuestions} to pass. Review the missed concepts and try again.
-                </p>
+                {results}
 
                 {missedConcepts.length > 0 && (
-                  <div className="bg-card border border-border rounded-xl p-5 mb-8 max-w-md mx-auto text-left">
-                    <p className="text-sm text-muted-foreground mb-3">Concepts to review:</p>
-                    <ul className="space-y-2">
-                      {missedConcepts.map(c => (
-                        <li key={c} className="text-sm text-foreground flex items-center gap-2">
-                          <X className="w-4 h-4 text-destructive" /> {c}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <>
+                    <p className="cs-soft">{passed ? "Still worth reviewing:" : "Concepts to review:"}</p>
+                    <ul className="cs-list">{missedConcepts.map(c => <li key={c}>{c}</li>)}</ul>
+                  </>
                 )}
 
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <Button size="lg" onClick={handleRestart} className="rounded-full h-12 px-8">
-                    Try Again <RotateCcw className="w-4 h-4 ml-2" />
-                  </Button>
-                  <Button size="lg" variant="outline" onClick={() => navigate("/train")} className="rounded-full h-12 px-8">
-                    Back to Course
-                  </Button>
+                <div className="cs-actions">
+                  {passed && nextModuleUnlocked && nextModule ? (
+                    <button type="button" className="rz-btn rz-btn-solid" onClick={() => navigate(`/train/lesson/${nextModule.lessons[0]?.id}`)}>
+                      Start Module {nextModule.id}: {nextModule.title}
+                    </button>
+                  ) : passed && nextLessonId ? (
+                    <button type="button" className="rz-btn rz-btn-solid" onClick={() => navigate(`/train/lesson/${nextLessonId}`)}>Continue Training</button>
+                  ) : null}
+                  <button type="button" className={`rz-btn${passed ? "" : " rz-btn-solid"}`} onClick={handleRestart}>
+                    {passed ? "Replay Gauntlet" : "Try Again"}
+                  </button>
+                  <button type="button" className="rz-btn rz-btn-quiet" onClick={() => navigate("/train")}>Back to Course</button>
                 </div>
               </div>
             )}
-          </motion.div>
-        )}
+          </div>
+        </div>
       </main>
-    </PageShell>
+    </CourseShell>
   );
 };
 

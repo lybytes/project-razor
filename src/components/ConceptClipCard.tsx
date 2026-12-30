@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Play, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ExternalLink } from "lucide-react";
 import type { ConceptClip } from "@/data/concepts";
 import { loadYouTubeApi, YT_ENDED } from "@/lib/youtubeApi";
 
@@ -76,53 +75,50 @@ export const ConceptClipCard = ({ clip }: { clip: ConceptClip }) => {
   }, [status]);
 
   return (
-    <div className="flex-1">
-      <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-3">See it in real life</h3>
-      <p className="text-base sm:text-lg text-foreground/85 leading-relaxed mb-4">{clip.setup}</p>
+    <div className="cs-clip">
+      <h2>See it in real life</h2>
+      <p className="cs-lede">{clip.setup}</p>
 
-      <div className="w-full aspect-video min-h-[200px] rounded-lg overflow-hidden bg-muted/40">
+      <div className="cs-clip-frame">
         {status === "playing" ? (
           <iframe
             ref={iframeRef}
             src={embedUrl(clip)}
             title={`Clip from ${clip.title}`}
-            className="w-full h-full border-0"
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
             // YouTube refuses to play embeds that don't identify the site.
             referrerPolicy="strict-origin-when-cross-origin"
           />
         ) : status === "ended" ? (
-          <div className="w-full h-full flex flex-col items-center justify-center text-center gap-3 p-4">
-            <p className="text-base text-foreground/85">That&apos;s the clip.</p>
-            <Button ref={replayRef} variant="outline" size="lg" onClick={() => setStatus("playing")}>
-              <RotateCcw className="w-4 h-4 mr-2" /> Watch again
-            </Button>
-          </div>
+          <>
+            <p>That&apos;s the clip.</p>
+            <button type="button" ref={replayRef} className="rz-btn" onClick={() => setStatus("playing")}>Watch again</button>
+          </>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-center gap-3 p-4">
-            <Button size="lg" onClick={() => setStatus("playing")}>
-              <Play className="w-4 h-4 mr-2" /> Play clip ({clip.end - clip.start} seconds)
-            </Button>
-            <p className="text-sm text-muted-foreground max-w-xs">
+          <>
+            <button type="button" className="rz-btn" onClick={() => setStatus("playing")}>
+              Play clip ({clip.end - clip.start} seconds)
+            </button>
+            <p className="cs-small">
               Plays from YouTube, which will receive some data about your visit, like your IP address.
             </p>
-          </div>
+          </>
         )}
       </div>
 
       <a
+        className="cs-clip-source"
         href={`https://www.youtube.com/watch?v=${clip.youtubeId}&t=${clip.start}s`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 min-h-11 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
         <span>{clip.title}, {clip.channel} on YouTube</span>
-        <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <ExternalLink aria-hidden="true" />
         <span className="sr-only">(opens in a new tab)</span>
       </a>
 
-      <p className="mt-2 rounded-lg bg-muted/40 px-4 py-3 text-base text-foreground/90 leading-relaxed">{clip.takeaway}</p>
+      <p className="cs-clip-takeaway">{clip.takeaway}</p>
     </div>
   );
 };
