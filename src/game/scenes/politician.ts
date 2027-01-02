@@ -1,0 +1,328 @@
+import annoyed from "@/assets/politician/vale-annoyed.png";
+import hurt from "@/assets/politician/vale-hurt.png";
+import neutral from "@/assets/politician/vale-neutral.png";
+import soft from "@/assets/politician/vale-soft.png";
+import lectern from "@/assets/politician/lectern.png";
+import room from "@/assets/politician/room.png";
+import vale from "@/assets/politician/vale.png";
+import you from "@/assets/politician/you.png";
+import type { Round, SceneDef } from "../types";
+
+/* The politician. Illustrative scenario, invented people and council, no party.
+   The twist on the partner: a cheap shot gets a cheer, so hitting back lifts
+   the second meter while it sinks your point. */
+
+const rounds: Round[] = [
+  {
+    id: "roads",
+    context: "Your plan takes 5% off the roads budget. All of it comes from new signs, and pothole repairs aren't touched.",
+    youSay: "We can save 5% on roads and still fix every pothole we fix now.",
+    theySay: "They want your kids driving over craters!",
+    mood: "neutral",
+    verdict: "dodge",
+    verdictWhy: "Your cut comes from signs. Vale's attacking a plan to stop fixing potholes, and that isn't yours.",
+    tactic: "Straw Man",
+    href: "/learn/logical-fallacies/straw-man",
+    replies: [
+      {
+        kind: "hit",
+        text: "You couldn't find a pothole with a map.",
+        theySay: "I fell in one on the way here!",
+        mood: "annoyed",
+        why: "It gets a laugh. Everyone watching still thinks you're cutting pothole repairs.",
+      },
+      {
+        kind: "point",
+        text: "It's 5%, all from signs. Potholes still get fixed.",
+        theySay: "Well. We'll see about that.",
+        mood: "hurt",
+        why: "You put your real plan back in one line, so there's nothing left to be scared of.",
+      },
+      {
+        kind: "named",
+        text: "That's a straw man, and you know it.",
+        theySay: "It's a pothole, actually.",
+        mood: "neutral",
+        why: "You're right, but viewers still haven't heard where the 5% comes from.",
+      },
+      {
+        kind: "gave-in",
+        text: "Okay, maybe we leave the roads alone.",
+        theySay: "So that's your plan gone already?",
+        mood: "neutral",
+        why: "You dropped a good plan because someone described a bad one.",
+      },
+    ],
+  },
+  {
+    id: "betrayal",
+    context: "Vale hasn't said which decision this is about.",
+    youSay: "I've worked for this town for six years.",
+    theySay: "Then why did you betray it?",
+    mood: "annoyed",
+    verdict: "dodge",
+    verdictWhy: "The betrayal is smuggled in as if it's settled. Answer the \"why\" and you've admitted it.",
+    tactic: "Loaded Question",
+    href: "/learn/logical-fallacies/loaded-question",
+    replies: [
+      {
+        kind: "gave-in",
+        text: "I'm sorry if people feel betrayed.",
+        theySay: "So you admit it!",
+        mood: "neutral",
+        why: "You apologised for something nobody's even named.",
+      },
+      {
+        kind: "named",
+        text: "That's a loaded question.",
+        theySay: "And that's not an answer.",
+        mood: "neutral",
+        why: "True, but on telly it sounds like you're hiding something.",
+      },
+      {
+        kind: "hit",
+        text: "You'd know all about betrayal.",
+        theySay: "Ooh. Name one time.",
+        mood: "annoyed",
+        why: "Now you've made a claim with nothing behind it, just like Vale did.",
+      },
+      {
+        kind: "point",
+        text: "I didn't. Which vote do you mean?",
+        theySay: "The, er, market. You moved it one street.",
+        mood: "hurt",
+        why: "You refused the hidden claim and asked for the real one. It turned out to be small.",
+      },
+    ],
+  },
+  {
+    id: "list",
+    context: "You've got 30 seconds to reply. Vale hasn't given a detail for any of these.",
+    youSay: "What would you do differently?",
+    theySay: "Bins, buses, bollards, rates, the pool, the clock, the geese, the Christmas lights. All worse. All you!",
+    mood: "annoyed",
+    verdict: "dodge",
+    verdictWhy: "You asked for Vale's plan and got eight complaints with no details. There are too many to answer, and that's how it works.",
+    tactic: "Gish Gallop",
+    href: "/learn/bad-faith-arguments/gish-gallop",
+    replies: [
+      {
+        kind: "point",
+        text: "I'll take one. Buses: what's got worse?",
+        theySay: "The 14. It's... quite full, sometimes.",
+        mood: "hurt",
+        why: "You picked one and asked for the detail. If that one's empty, people wonder about the other seven.",
+      },
+      {
+        kind: "gave-in",
+        label: "Chased all of it",
+        text: "Right. Bins first, then buses, then bollards...",
+        theySay: "And that's your time up!",
+        mood: "neutral",
+        why: "Eight claims take ten seconds to say and ten minutes to answer. You ran out at bollards.",
+      },
+      {
+        kind: "hit",
+        text: "You forgot your own record. That's worse.",
+        theySay: "At least mine's short!",
+        mood: "annoyed",
+        why: "Good line. Now it's nine complaints and still no plan from either of you.",
+      },
+      {
+        kind: "named",
+        text: "That's a Gish gallop.",
+        theySay: "A what? Is that a horse?",
+        mood: "neutral",
+        why: "It is one. But most viewers don't know the term, so Vale gets the laugh.",
+      },
+    ],
+  },
+  {
+    id: "wardens",
+    context: "Shoplifting here fell by a tenth after Vale's street wardens started. It fell by about the same in the next town, which has no wardens.",
+    youSay: "What have you done about crime?",
+    theySay: "Shoplifting fell after I brought in wardens. They work.",
+    mood: "neutral",
+    verdict: "check",
+    verdictWhy: "It's a real answer and the drop is real. But the next town had the same drop without wardens, so the timing doesn't show they caused it.",
+    tactic: "False Cause",
+    href: "/learn/logical-fallacies/false-cause",
+    replies: [
+      {
+        kind: "named",
+        text: "That's just false cause.",
+        theySay: "Tell that to the shopkeepers.",
+        mood: "neutral",
+        why: "You've named the gap without showing it. The next town's figures would have done that.",
+      },
+      {
+        kind: "gave-in",
+        text: "Fair enough. The wardens did it.",
+        theySay: "Thank you. Vote Vale!",
+        mood: "soft",
+        why: "You gave away the credit before checking who'd earned it.",
+      },
+      {
+        kind: "point",
+        text: "It fell next door too, without wardens. What did yours add?",
+        theySay: "I'd have to look at the figures.",
+        mood: "hurt",
+        why: "You accepted the drop and asked what caused it. Wardens might help, but this doesn't show it.",
+      },
+      {
+        kind: "hit",
+        text: "You'd take credit for the weather.",
+        theySay: "It has been rather mild.",
+        mood: "soft",
+        why: "The room laughs, and the wardens still get the credit.",
+      },
+    ],
+  },
+  {
+    id: "parking",
+    context: "In April, Vale said on camera: \"Scrap all parking charges.\" Vale's website still says it today.",
+    youSay: "You'd scrap all parking charges. What would pay for the car parks?",
+    theySay: "I only said parking should be fair.",
+    mood: "soft",
+    verdict: "dodge",
+    verdictWhy: "\"Fair\" is easy to defend and \"free\" isn't, so Vale's swapped them. The website still says free.",
+    tactic: "Motte and Bailey",
+    href: "/learn/bad-faith-arguments/motte-and-bailey",
+    replies: [
+      {
+        kind: "gave-in",
+        text: "Oh. Then we agree: fair parking.",
+        theySay: "Splendid. Moving on!",
+        mood: "soft",
+        why: "Everyone wants fair parking. Tomorrow the website will still say free.",
+      },
+      {
+        kind: "point",
+        text: "Fair, or free? Your website says free.",
+        theySay: "It's more of an... aspiration.",
+        mood: "hurt",
+        why: "You put the two claims side by side and made Vale pick one.",
+      },
+      {
+        kind: "named",
+        text: "That's a motte and bailey.",
+        theySay: "I came by car, not by castle.",
+        mood: "neutral",
+        why: "Right again, and nobody at home knows what it means. \"Fair, or free?\" says it in three words.",
+      },
+      {
+        kind: "hit",
+        text: "You change your mind more than your tie.",
+        theySay: "It's a lucky tie.",
+        mood: "annoyed",
+        why: "Changing your mind isn't the problem. Saying you never said it is, and you let that go.",
+      },
+    ],
+  },
+  {
+    id: "library",
+    context: "Your leaflet says you've always backed the library plan. The council record shows you voted against the first version in March, then for a new one in June.",
+    youSay: "I've always backed the library plan.",
+    theySay: "Always? You voted against it in March.",
+    mood: "annoyed",
+    verdict: "fair",
+    verdictWhy: "You said \"always\", and the record says otherwise. Your vote is exactly what's being argued about.",
+    tactic: "Looks like You Do It Too",
+    href: "/learn/logical-fallacies/tu-quoque",
+    replies: [
+      {
+        kind: "named",
+        text: "That's whataboutism.",
+        theySay: "It's your own leaflet!",
+        mood: "annoyed",
+        why: "It isn't. Vale didn't change the subject. You brought up your record and Vale checked it.",
+        effect: { point: -8, bond: -10 },
+      },
+      {
+        kind: "hit",
+        text: "You missed half the votes this year.",
+        theySay: "I did. This one's yours.",
+        mood: "neutral",
+        why: "That's \"you do it too\", and this time it's yours.",
+        effect: { point: -10, bond: -5 },
+      },
+      {
+        kind: "excuse",
+        text: "It was a very complicated vote.",
+        theySay: "It was yes or no.",
+        mood: "neutral",
+        why: "There was a real reason, and you hid it behind a vague one.",
+      },
+      {
+        kind: "point",
+        text: "I did. \"Always\" was wrong. Here's what changed.",
+        theySay: "Well. Nobody's ever said that on this programme.",
+        mood: "soft",
+        why: "You gave Vale the point, and that bought you the chance to explain June.",
+      },
+    ],
+  },
+];
+
+export const politician: SceneDef = {
+  id: "politician",
+  title: "The Politician",
+  blurb: "You're live on local telly with a rival who won't answer a straight question.",
+  them: "Vale",
+  bondLabel: "The voters",
+  copy: {
+    intro: "You and Councillor Vale both want to run the council, and the debate's live in five minutes. Check your notes first: tap something, or walk with the arrow keys.",
+    ready: "You're on in ten seconds",
+    skip: "Skip to the debate",
+    arriving: "The stage door opens.",
+    arrived: "Vale waves at a camera that isn't on yet.",
+    talk: "Start the debate",
+    review: "What Vale was doing",
+    roomAlt: "A small television studio with two lecterns",
+    talkAlt: "You and Vale at your lecterns",
+  },
+  moods: { neutral: "smug", annoyed: "cross", hurt: "flustered", soft: "pleased" },
+  effects: {
+    point: { point: 8, bond: 8 },
+    named: { point: 6, bond: -6 },
+    hit: { point: -10, bond: 4 },
+    "gave-in": { point: -8, bond: -6 },
+    excuse: { point: -8, bond: -8 },
+  },
+  clues: [
+    {
+      id: "plan",
+      label: "Your plan",
+      text: "5% off the roads budget, all of it from new signs. Pothole repairs aren't touched.",
+      hit: [8, 30, 40, 27], marker: [27, 23], stand: { x: 27, y: 64 },
+    },
+    {
+      id: "clip",
+      label: "The clip",
+      text: "Vale on camera in April: \"Scrap all parking charges.\" Vale's website still says it today.",
+      hit: [54, 6, 50, 29], marker: [79, 36], stand: { x: 79, y: 62 },
+    },
+    {
+      id: "votes",
+      label: "Your votes",
+      text: "The library plan: against in March, for the new version in June. Your leaflet says you've always backed it. Oh dear.",
+      hit: [105, 30, 26, 27], marker: [117, 23], stand: { x: 117, y: 64 },
+    },
+  ],
+  rounds,
+  endings: {
+    both: { title: "They're saying your name", text: "You answered the questions, including the awkward one. People know what you'd do and they believe you'd do it.", mood: "hurt" },
+    pointOnly: { title: "Right, and nobody's watching", text: "You caught nearly every trick and lost the room doing it. Viewers wanted an answer, not a marking scheme.", mood: "neutral" },
+    bondOnly: { title: "Great telly", text: "The clips will do well. Nobody could tell you what you stand for, though, and Vale didn't have to answer a thing.", mood: "soft" },
+    neither: { title: "Councillor Vale it is", text: "Vale set the questions and you followed. Pick one thing, say it plainly and ask for the detail.", mood: "neutral" },
+  },
+  stage: { start: { x: 50, y: 70 }, you: { x: 62, y: 88 }, them: { x: 108, y: 88 }, blocked: [[0, 92, 22, 28]] },
+  art: {
+    room, you, them: vale,
+    portraits: { neutral, annoyed, hurt, soft },
+    props: [
+      { src: lectern, x: 74, y: 90, w: 16, h: 24 },
+      { src: lectern, x: 96, y: 90, w: 16, h: 24, mirror: true },
+    ],
+  },
+};

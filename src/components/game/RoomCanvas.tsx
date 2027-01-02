@@ -1,23 +1,25 @@
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { ROOM_H, ROOM_W, drawMarker, drawPerson, drawRoom, loadArt, type Dir } from "@/game/pixelArt";
-import type { ClueId } from "@/game/partnerScene";
+import { useCallback, useEffect, useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { ROOM_H, ROOM_W, drawMarker, drawPerson, drawProp, drawRoom, loadArt, type Dir } from "@/game/pixelArt";
+import type { SceneDef, Target } from "@/game/types";
 import { cn } from "@/lib/utils";
 
-export type TargetId = ClueId | "sam";
+/** A clue's id, or THEM for the person you're about to argue with. */
+export type TargetId = string;
+export const THEM: TargetId = "them";
 
 const SCALE = 4;
 const SPEED = 52; // room pixels per second
 const REACH = 16;
 const DOOR = { x: 144, y: 58 };
-const SAM_SPOT = { x: 96, y: 88 };
 
-/** Where the thing is (hit box and marker), and where you stand to use it. */
-const TARGETS: Record<TargetId, { hit: [number, number, number, number]; marker: [number, number]; stand: { x: number; y: number } }> = {
-  calendar: { hit: [62, 6, 20, 28], marker: [73, 1], stand: { x: 73, y: 62 } },
-  bill: { hit: [84, 24, 18, 32], marker: [94, 22], stand: { x: 94, y: 64 } },
-  phone: { hit: [112, 24, 16, 32], marker: [120, 22], stand: { x: 120, y: 64 } },
-  sam: { hit: [84, 60, 24, 32], marker: [96, 53], stand: { x: 74, y: 88 } },
-};
+const targetsOf = ({ clues, stage }: SceneDef): Record<TargetId, Target> => ({
+  ...Object.fromEntries(clues.map((c) => [c.id, c])),
+  [THEM]: {
+    hit: [stage.them.x - 12, stage.them.y - 28, 24, 32],
+    marker: [stage.them.x, stage.them.y - 35],
+    stand: stage.you,
+  },
+});
 
 const KEYS: Record<string, [number, number]> = {
   ArrowUp: [0, -1], w: [0, -1],
@@ -27,45 +29,46 @@ const KEYS: Record<string, [number, number]> = {
 };
 
 interface RoomCanvasProps {
+  scene: SceneDef;
   /** Things you can walk up to right now. */
   targets: TargetId[];
-  /** Sam walks in through the door when this turns true. */
-  samHome: boolean;
+  /** They walk in through the door when this turns true. */
+  theyreIn: boolean;
   /** Zooms in on the two of you and stops movement. */
   talking: boolean;
   /** Set from the buttons under the room; a new nonce starts a new walk. */
   request: { id: TargetId; nonce: number } | null;
   onReach: (id: TargetId) => void;
-  onSamArrived: () => void;
+  onArrived: () => void;
 }
 
 export const RoomCanvas = (props: RoomCanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const live = useRef(props);
   live.current = props;
+  const { scene, request, theyreIn } = props;
+  const spots = useMemo(() => targetsOf(scene), [scene]);
 
   const world = useRef({
-    you: { x: 36, y: 72, dir: "down" as Dir, walk: 0 },
-    sam: { ...DOOR, dir: "down" as Dir, walk: 0, arrived: false },
+    you: { ...scene.stage.start, dir: "down" as Dir, walk: 0 },
+    them: { ...DOOR, dir: "down" as Dir, walk: 0, arrived: false },
     goal: null as { x: number; y: number; then?: TargetId } | null,
     keys: new Set<string>(),
     zoom: 0,
   });
 
-  const walkTo = (id: TargetId) => {
-    world.current.goal = { ...TARGETS[id].stand, then: id };
-  };
+  const walkTo = useCallback((id: TargetId) => {
+    world.current.goal = { ...spots[id].stand, then: id };
+  }, [spots]);
 
-  const { request } = props;
   useEffect(() => {
     if (request) walkTo(request.id);
-  }, [request]);
+  }, [request, walkTo]);
 
-  // Step out of the doorway so Sam doesn't walk through you.
-  const { samHome } = props;
+  // Step out of the doorway so they don't walk through you.
   useEffect(() => {
-    if (samHome) world.current.goal = { ...TARGETS.sam.stand };
-  }, [samHome]);
+    if (theyreIn) world.current.goal = { ...scene.stage.you };
+  }, [theyreIn, scene]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -73,7 +76,7 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
     if (!canvas || !ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const w = world.current;
-    const art = loadArt();
+    const art = loadArt(scene.art);
     let raf = 0;
     let last = performance.now();
 
@@ -81,14 +84,14 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
       Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
 
     const blocked = (x: number, y: number) =>
-      x < 9 || x > 151 || y < 60 || y > 116 || (x < 22 && y > 100) ||
-      (live.current.samHome && Math.abs(x - w.sam.x) < 13 && Math.abs(y - w.sam.y) < 7);
+      x < 9 || x > 151 || y < 60 || y > 116 || scene.stage.blocked.some(([bx, by, bw, bh]) => x > bx && x < bx + bw && y > by && y < by + bh) ||
+      (live.current.theyreIn && Math.abs(x - w.them.x) < 13 && Math.abs(y - w.them.y) < 7);
 
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
-      const { samHome, talking, targets, onReach, onSamArrived } = live.current;
-      const { you, sam } = w;
+      const { theyreIn, talking, targets, onReach, onArrived } = live.current;
+      const { you, them } = w;
 
       // You
       let dx = 0;
@@ -110,7 +113,7 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
         w.goal = null;
         you.walk = 0;
         if (then) {
-          you.dir = then === "sam" ? "right" : "up";
+          you.dir = then === THEM ? "right" : "up";
           if (targets.includes(then)) onReach(then);
         }
       } else if (dist > 0) {
@@ -125,7 +128,7 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
         if (okY) you.y = ny;
         you.dir = dirOf(dx, dy);
         you.walk = movedX || movedY ? you.walk + dt : 0;
-        // Walking into Sam still counts as reaching them.
+        // Walking into them still counts as reaching them.
         if (!movedX && !movedY && w.goal) {
           const then = w.goal.then;
           w.goal = null;
@@ -133,25 +136,25 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
         }
       } else you.walk = 0;
 
-      // Sam
-      if (samHome && !sam.arrived) {
-        const sx = SAM_SPOT.x - sam.x;
-        const sy = SAM_SPOT.y - sam.y;
+      // Them
+      if (theyreIn && !them.arrived) {
+        const sx = scene.stage.them.x - them.x;
+        const sy = scene.stage.them.y - them.y;
         const sd = Math.hypot(sx, sy);
         if (reduced || talking || sd < 1.5) {
-          Object.assign(sam, SAM_SPOT, { dir: "left", walk: 0, arrived: true });
-          // Sam may have stopped where you were standing.
-          if (Math.abs(you.x - sam.x) < 13 && Math.abs(you.y - sam.y) < 7) Object.assign(you, TARGETS.sam.stand);
-          onSamArrived();
+          Object.assign(them, scene.stage.them, { dir: "left", walk: 0, arrived: true });
+          // They may have stopped where you were standing.
+          if (Math.abs(you.x - them.x) < 13 && Math.abs(you.y - them.y) < 7) Object.assign(you, scene.stage.you);
+          onArrived();
         } else {
-          sam.x += (sx / sd) * SPEED * dt;
-          sam.y += (sy / sd) * SPEED * dt;
-          sam.dir = dirOf(sx, sy);
-          sam.walk += dt;
+          them.x += (sx / sd) * SPEED * dt;
+          them.y += (sy / sd) * SPEED * dt;
+          them.dir = dirOf(sx, sy);
+          them.walk += dt;
         }
       }
       if (talking) {
-        Object.assign(you, TARGETS.sam.stand, { dir: "right", walk: 0 });
+        Object.assign(you, scene.stage.you, { dir: "right", walk: 0 });
         w.goal = null;
       }
 
@@ -165,21 +168,22 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
       const camY = (74 - viewH / 2) * w.zoom;
       ctx.setTransform(SCALE * z, 0, 0, SCALE * z, -camX * SCALE * z, -camY * SCALE * z);
       ctx.imageSmoothingEnabled = false;
-      drawRoom(ctx, art.room, samHome && !sam.arrived);
+      drawRoom(ctx, art.room, theyreIn && !them.arrived);
 
-      const people = [{ sprite: art.you, p: you as { x: number; y: number; dir: Dir; walk: number } }];
-      if (samHome) people.push({ sprite: art.sam, p: sam });
-      people.sort((a, b) => a.p.y - b.p.y).forEach(({ sprite, p }) => drawPerson(ctx, sprite, p.x, p.y, p.dir, p.walk));
+      const layers = art.props.map((p) => ({ y: p.y, draw: () => drawProp(ctx, p) }));
+      layers.push({ y: you.y, draw: () => drawPerson(ctx, art.you, you.x, you.y, you.dir, you.walk) });
+      if (theyreIn) layers.push({ y: them.y, draw: () => drawPerson(ctx, art.them, them.x, them.y, them.dir, them.walk) });
+      layers.sort((a, b) => a.y - b.y).forEach((l) => l.draw());
 
       if (!talking) {
         const bounce = reduced ? 0 : Math.round(Math.sin(now / 220));
-        targets.forEach((id) => drawMarker(ctx, TARGETS[id].marker[0], TARGETS[id].marker[1] + bounce + 1));
+        targets.forEach((id) => drawMarker(ctx, spots[id].marker[0], spots[id].marker[1] + bounce + 1));
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [scene, spots]);
 
   const onPointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
     if (props.talking) return;
@@ -187,7 +191,7 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
     const x = ((e.clientX - box.left) / box.width) * ROOM_W;
     const y = ((e.clientY - box.top) / box.height) * ROOM_H;
     const hit = props.targets.find((id) => {
-      const [hx, hy, hw, hh] = TARGETS[id].hit;
+      const [hx, hy, hw, hh] = spots[id].hit;
       return x >= hx - 2 && x <= hx + hw + 2 && y >= hy - 2 && y <= hy + hh + 2;
     });
     if (hit) walkTo(hit);
@@ -206,10 +210,10 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
       e.preventDefault();
       const { you } = world.current;
       const near = props.targets
-        .map((id) => ({ id, d: Math.hypot(TARGETS[id].stand.x - you.x, TARGETS[id].stand.y - you.y) }))
+        .map((id) => ({ id, d: Math.hypot(spots[id].stand.x - you.x, spots[id].stand.y - you.y) }))
         .sort((a, b) => a.d - b.d)[0];
-      // Sam can be approached from any side.
-      const reach = near?.id === "sam" ? REACH * 3 : REACH;
+      // They can be approached from any side.
+      const reach = near?.id === THEM ? REACH * 3 : REACH;
       if (near && near.d <= reach) walkTo(near.id);
     }
   };
@@ -223,15 +227,15 @@ export const RoomCanvas = (props: RoomCanvasProps) => {
       role="img"
       aria-label={
         props.talking
-          ? "You and Sam, face to face in your flat"
-          : "Your flat at night. Walk with the arrow keys and press Enter to look at things, or use the buttons below."
+          ? scene.copy.talkAlt
+          : `${scene.copy.roomAlt}. Walk with the arrow keys and press Enter to look at things, or use the buttons below.`
       }
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
       onKeyUp={(e) => world.current.keys.delete(keyName(e))}
       onBlur={() => world.current.keys.clear()}
       className={cn(
-        "block w-full object-cover touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary",
+        "block w-full object-cover touch-manipulation",
         // Letterboxed while talking, so the meters and the dialogue fit on one screen.
         props.talking ? "aspect-[5/2]" : "aspect-[4/3] cursor-pointer",
       )}

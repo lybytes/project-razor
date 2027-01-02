@@ -19,6 +19,8 @@ const BASE_XP = 50;
 const BONUS_XP_THRESHOLD = 80;
 const BONUS_XP = 10;
 
+const lessonXp = (score: number) => BASE_XP + (score >= BONUS_XP_THRESHOLD ? BONUS_XP : 0);
+
 async function ensureUserProfile() {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError) throw userError;
@@ -84,9 +86,7 @@ export async function completeLesson(
   if (progressError) throw progressError;
 
   // Calculate XP gain
-  const xpGain = isFirstCompletion
-    ? BASE_XP + (score >= BONUS_XP_THRESHOLD ? BONUS_XP : 0)
-    : 0;
+  const xpGain = isFirstCompletion ? lessonXp(score) : 0;
 
   const { profile } = await ensureUserProfile();
 
@@ -162,9 +162,9 @@ export interface MigrationResult {
    signing in again later) never touches a lesson_id that's already recorded
    for this user. `.select()` on the upsert returns only the rows Postgres
    actually inserted (ON CONFLICT DO NOTHING rows are never returned), so we
-   can tell a genuine first migration from a no-op retry and only award the
-   guest XP once — on the attempt that really persists something. */
-export async function migrateGuestProgress(entries: GuestProgressEntry[], guestXp: number): Promise<MigrationResult> {
+   can tell which lessons are new to this account and award XP for those only.
+   Gauntlet XP isn't included: record_gauntlet_result() pays that. */
+export async function migrateGuestProgress(entries: GuestProgressEntry[]): Promise<MigrationResult> {
   if (entries.length === 0) return { migratedCount: 0 };
 
   const { user, profile } = await ensureUserProfile();
@@ -182,7 +182,7 @@ export async function migrateGuestProgress(entries: GuestProgressEntry[], guestX
       })),
       { onConflict: "user_id,lesson_id", ignoreDuplicates: true }
     )
-    .select("lesson_id");
+    .select("lesson_id, score");
 
   if (progressError) throw progressError;
 
@@ -193,14 +193,13 @@ export async function migrateGuestProgress(entries: GuestProgressEntry[], guestX
   // double it.
   if (migratedCount === 0) return { migratedCount: 0 };
 
-  if (guestXp > 0) {
-    const { error: xpError } = await supabase
-      .from("profiles")
-      .update({ total_xp: (profile.total_xp ?? 0) + guestXp })
-      .eq("user_id", user.id);
+  const xp = (insertedRows ?? []).reduce((sum, row) => sum + lessonXp(row.score ?? 0), 0);
+  const { error: xpError } = await supabase
+    .from("profiles")
+    .update({ total_xp: (profile.total_xp ?? 0) + xp })
+    .eq("user_id", user.id);
 
-    if (xpError) throw xpError;
-  }
+  if (xpError) throw xpError;
 
   return { migratedCount };
 }
@@ -214,6 +213,36 @@ export async function getProgress(): Promise<ProgressEntry[]> {
     .select("*")
     .eq("user_id", user.id)
     .order("completed_at", { ascending: true });
+
+  if (error) throw error;
+
+  return data || [];
+}
+
+// Gauntlet results
+export interface GauntletResult {
+  module_id: number;
+  score: number;
+  xp_awarded: boolean;
+}
+
+/* Saves the latest attempt. The database pays the XP in the same step, once per
+   module, so retrying is always safe. */
+export async function saveGauntletResult(moduleId: number, score: number, passed: boolean): Promise<void> {
+  await ensureUserProfile();
+  const { error } = await supabase.rpc("record_gauntlet_result", {
+    p_module_id: moduleId,
+    p_score: score,
+    p_passed: passed,
+  });
+  if (error) throw error;
+}
+
+export async function getGauntletResults(userId: string): Promise<GauntletResult[]> {
+  const { data, error } = await supabase
+    .from("gauntlet_results")
+    .select("module_id, score, xp_awarded")
+    .eq("user_id", userId);
 
   if (error) throw error;
 

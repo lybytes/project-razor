@@ -692,9 +692,9 @@ export const getLessonData = (lessonId: string): LessonData | undefined => {
   return undefined;
 };
 
-// Lessons unlock in this order; the first one is playable without an account.
+// Lessons unlock in this order; none of them need an account.
 export const LESSON_ORDER = ["1-1", "1-2", "1-3", "2-1", "2-2", "2-3"];
-export const FREE_LESSON_ID = LESSON_ORDER[0];
+export const FIRST_LESSON_ID = LESSON_ORDER[0];
 
 // Rough time per lesson shown in the course header and free-lesson preview.
 // Figure from the round 1 feedback spec; not yet measured against real sessions.

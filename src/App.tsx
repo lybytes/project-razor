@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { CourseProgressProvider } from "@/contexts/CourseProgressContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AnalyticsConsentBanner } from "@/components/AnalyticsConsentBanner";
-import { initAnalyticsIfConsented } from "@/lib/analytics";
+import "./styles/razor.css";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Course from "./pages/Course";
@@ -28,9 +28,10 @@ import Account from "./pages/Account";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import removedSlugRedirects from "./data/removed-slug-redirects.json";
+import { browserTitle, getPageMeta, syncCanonicalLink } from "@/lib/pageMeta";
 
 // Prototype: not linked from the site yet, and kept out of the main bundle.
-const PartnerScene = lazy(() => import("./pages/PartnerScene"));
+const PlayScene = lazy(() => import("./pages/PlayScene"));
 
 const queryClient = new QueryClient();
 
@@ -40,26 +41,22 @@ const PageTitle = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     const base = "Project Razor";
+    const page = getPageMeta(pathname);
+    syncCanonicalLink(page);
     const pageTitle = (() => {
+      if (page) return browserTitle(page);
       if (pathname === "/") return base;
       if (pathname.startsWith("/train/lesson/")) return `Lesson | ${base}`;
       if (pathname.startsWith("/train/gauntlet/")) return `Gauntlet | ${base}`;
       if (pathname === "/train/rapid-reasoning") return `Rapid Reasoning | ${base}`;
       if (pathname === "/train/social-warzone") return `Social Warzone | ${base}`;
       if (pathname.startsWith("/train")) return `Course | ${base}`;
-      if (pathname === "/learn") return `Library | ${base}`;
-      if (pathname === "/learn/logical-fallacies") return `Logical Fallacies | ${base}`;
-      if (pathname === "/learn/cognitive-biases") return `Cognitive Biases | ${base}`;
-      if (pathname === "/learn/bad-faith-arguments") return `Bad-Faith Tactics | ${base}`;
       if (pathname === "/learn/search") return `Search | ${base}`;
       if (pathname.startsWith("/learn/")) return `Library | ${base}`;
-      if (pathname === "/about") return `About | ${base}`;
       if (pathname === "/auth") return `Sign In | ${base}`;
       if (pathname === "/reset-password") return `Reset Password | ${base}`;
       if (pathname === "/account") return `Account | ${base}`;
-      if (pathname === "/privacy") return `Privacy | ${base}`;
-      if (pathname === "/play/partner") return `The Partner | ${base}`;
-      if (pathname === "/terms") return `Terms | ${base}`;
+      if (pathname.startsWith("/play")) return `Play | ${base}`;
       return base;
     })();
     document.title = pageTitle;
@@ -68,12 +65,7 @@ const PageTitle = () => {
   return null;
 };
 
-const App = () => {
-  useEffect(() => {
-    initAnalyticsIfConsented();
-  }, []);
-
-  return (
+const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <CourseProgressProvider>
@@ -105,7 +97,8 @@ const App = () => {
               <Route path="/account" element={<Account />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
-              <Route path="/play/partner" element={<Suspense fallback={null}><PartnerScene /></Suspense>} />
+              <Route path="/play" element={<Suspense fallback={null}><PlayScene /></Suspense>} />
+              <Route path="/play/:sceneId" element={<Suspense fallback={null}><PlayScene /></Suspense>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
@@ -113,7 +106,6 @@ const App = () => {
       </CourseProgressProvider>
     </AuthProvider>
   </QueryClientProvider>
-  );
-};
+);
 
 export default App;

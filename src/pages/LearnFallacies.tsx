@@ -1,20 +1,15 @@
-import { Navigation } from "@/components/Navigation";
-import { PageShell } from "@/components/PageShell";
-import ConceptLibraryGrid from "@/components/ConceptLibraryGrid";
+import ConceptLibraryList from "@/components/ConceptLibraryList";
 import fallacies from "@/data/fallacies.json";
 import type { Concept } from "@/data/concepts";
 
 const LearnFallacies = () => (
-  <PageShell>
-    <Navigation />
-    <ConceptLibraryGrid
-      title="Logical Fallacies"
-      subtitle="fallacies • Errors in reasoning that undermine logic"
-      concepts={fallacies as Concept[]}
-      basePath="/learn/logical-fallacies"
-      searchPlaceholder="Search fallacies..."
-    />
-  </PageShell>
+  <ConceptLibraryList
+    title="Logical Fallacies"
+    noun="fallacies"
+    description="Errors in reasoning that undermine logic."
+    concepts={fallacies as Concept[]}
+    basePath="/learn/logical-fallacies"
+  />
 );
 
 export default LearnFallacies;

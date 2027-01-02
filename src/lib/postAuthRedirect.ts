@@ -1,5 +1,5 @@
-// Stores a same-device redirect target set by our own code (e.g. the lesson
-// completion wall) so the auth page can send a learner straight back into the
+// Stores a same-device redirect target set by our own code (e.g. the
+// lesson summary) so the auth page can send a learner straight back into the
 // course after signup/confirmation instead of dropping them on /account.
 // Uses localStorage (not sessionStorage) because email confirmation links
 // commonly open in a new tab on the same device/browser — the supported

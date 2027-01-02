@@ -68,7 +68,7 @@ export const Turnstile = ({ onToken }: TurnstileProps) => {
         if (cancelled || !w.turnstile || !containerRef.current) return;
         widgetIdRef.current = w.turnstile.render(containerRef.current, {
           sitekey: TURNSTILE_SITE_KEY,
-          theme: "auto",
+          theme: "dark",
           callback: (token) => onToken(token),
           "expired-callback": () => onToken(null),
           "error-callback": () => onToken(null),
@@ -88,5 +88,5 @@ export const Turnstile = ({ onToken }: TurnstileProps) => {
 
   if (!TURNSTILE_SITE_KEY) return null;
 
-  return <div ref={containerRef} className="flex justify-center" />;
+  return <div ref={containerRef} className="flex" />;
 };

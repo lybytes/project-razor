@@ -17,6 +17,15 @@
       "Their character, job, past or looks get dragged in when they have nothing to do with the point",
       "Nobody ever answers the actual claim"
     ],
+    "clip": {
+      "youtubeId": "2c81cbv0SKk",
+      "start": 403,
+      "end": 455,
+      "title": "1 Millionaire Boss vs 20 Gen Z Workers",
+      "channel": "Jubilee",
+      "setup": "A worker asks how their generation can have a work-life balance when they can't afford a home. Listen to how the answer starts.",
+      "takeaway": "'Whiners like you' goes after who's asking, not what they asked. A real argument about the economy comes next, and that part deserves an answer. The name-calling doesn't make it any stronger."
+    },
     "examples": [
       {
         "text": "\"We should listen to scientists on climate change.\" \"Why should we listen to you? You failed science at school.\"",
@@ -436,18 +445,15 @@
     ],
     "refutation": [
       {
-        "title": "Ask for the evidence",
-        "text": "Request the reasoning behind the claim, not just the credential.",
-        "comeback": "What's the actual evidence they're basing that on?"
+        "text": "Ask for the evidence behind the name.",
+        "comeback": "What are they basing that on?"
       },
       {
-        "title": "Check the domain",
-        "text": "Point out when the authority is outside their expertise.",
-        "comeback": "That's not really their field — what do specialists in this area say?"
+        "text": "Check it's actually their field.",
+        "comeback": "That's not really their area. What do the people who specialise in this say?"
       },
       {
-        "title": "Appeal to consensus, not one voice",
-        "text": "Ask whether the wider body of experts agrees.",
+        "text": "Ask what most experts think.",
         "comeback": "Is that the general view among experts, or just one person's take?"
       }
     ],
@@ -489,19 +495,16 @@
     ],
     "refutation": [
       {
-        "title": "Question the sample size",
-        "text": "Ask how many cases the conclusion actually rests on.",
+        "text": "Ask how many cases it rests on.",
         "comeback": "How many examples is that based on? A couple of cases can't tell us about everyone."
       },
       {
-        "title": "Ask about representativeness",
-        "text": "Probe whether the examples reflect the whole group.",
-        "comeback": "Were those cases typical, or just the ones that stood out?"
+        "text": "Ask if those cases were typical.",
+        "comeback": "Were those normal cases, or just the ones that stood out?"
       },
       {
-        "title": "Request stronger data",
-        "text": "Ask for evidence proportional to the size of the claim.",
-        "comeback": "Is there broader data on this, rather than a few anecdotes?"
+        "text": "Ask for something broader.",
+        "comeback": "Is there wider data on this, or only a few stories?"
       }
     ],
     "avoidance": [
@@ -588,18 +591,15 @@
     ],
     "refutation": [
       {
-        "title": "Expose the loop",
-        "text": "Show that the premise and conclusion are the same claim.",
-        "comeback": "That's just restating your conclusion — what independent reason supports it?"
+        "text": "Point out the loop.",
+        "comeback": "That's just your conclusion again in different words. What's the reason for it?"
       },
       {
-        "title": "Ask for outside evidence",
-        "text": "Request support that doesn't assume the point.",
-        "comeback": "Is there any evidence for this that doesn't already assume it's true?"
+        "text": "Ask for evidence from outside the argument.",
+        "comeback": "Is there anything that supports this without assuming it's true?"
       },
       {
-        "title": "Test on a skeptic",
-        "text": "Point out the argument only works on people who already agree.",
+        "text": "Try it on someone who doesn't agree yet.",
         "comeback": "Would this convince someone who doesn't already believe it? I don't think it would."
       }
     ],
@@ -733,19 +733,16 @@
     ],
     "refutation": [
       {
-        "title": "Ask for the mechanism",
-        "text": "Request how, exactly, A would cause B.",
-        "comeback": "What's the actual mechanism connecting these two? Timing alone isn't enough."
+        "text": "Ask how one would cause the other.",
+        "comeback": "How would the first thing actually cause the second? Timing alone isn't enough."
       },
       {
-        "title": "Raise alternatives",
-        "text": "Suggest coincidence or a hidden third cause.",
-        "comeback": "Could something else be causing both — or is this just coincidence?"
+        "text": "Suggest another explanation.",
+        "comeback": "Could something else be causing both? Or is it just coincidence?"
       },
       {
-        "title": "Distinguish correlation from cause",
-        "text": "State the principle directly.",
-        "comeback": "They happened together, but that doesn't tell us one caused the other."
+        "text": "Say what the evidence does show.",
+        "comeback": "They happened together. That doesn't tell us one caused the other."
       }
     ],
     "avoidance": [
@@ -786,19 +783,12 @@
     ],
     "refutation": [
       {
-        "title": "Separate source from claim",
-        "text": "Note that origin doesn't determine truth.",
-        "comeback": "Where it came from doesn't decide whether it's true — let's look at the claim itself."
+        "text": "Move from the source to the claim.",
+        "comeback": "Where it came from doesn't decide whether it's true. Is the claim itself right or wrong?"
       },
       {
-        "title": "Ask about the content",
-        "text": "Redirect to the actual substance.",
-        "comeback": "Set the source aside — is the claim itself right or wrong, and why?"
-      },
-      {
-        "title": "Use the source as a prompt",
-        "text": "Treat origin as a reason to verify, not to dismiss.",
-        "comeback": "Fair to be skeptical of the source, so let's check the claim rather than reject it outright."
+        "text": "If the source is shaky, check the claim.",
+        "comeback": "Fair enough, I don't fully trust them either. So let's check it, not bin it."
       }
     ],
     "avoidance": [
@@ -839,19 +829,16 @@
     ],
     "refutation": [
       {
-        "title": "Pin the definition first",
-        "text": "Ask them to define the group before allowing exceptions.",
-        "comeback": "Let's agree what counts as a 'real' one first — then we can test the claim."
+        "text": "Agree the definition first.",
+        "comeback": "Let's settle what counts as a 'real' one, then test the claim."
       },
       {
-        "title": "Point out the moving target",
-        "text": "Name the redefinition as it happens.",
-        "comeback": "You've just changed the definition to exclude my example. That's not a fair test."
+        "text": "Say when the definition changes.",
+        "comeback": "You've just changed the definition to leave out my example. That's not a fair test."
       },
       {
-        "title": "Ask what would count as disproof",
-        "text": "Expose that the claim can't be falsified.",
-        "comeback": "Is there any example that would count against your claim? If not, it isn't really testable."
+        "text": "Ask what would prove it wrong.",
+        "comeback": "Is there any example that would count against you? If not, we can't really test it."
       }
     ],
     "avoidance": [
@@ -892,19 +879,16 @@
     ],
     "refutation": [
       {
-        "title": "Reject the premise",
-        "text": "Refuse to answer until the hidden assumption is addressed.",
-        "comeback": "That question assumes something I don't accept — let's deal with that first."
+        "text": "Don't accept the assumption.",
+        "comeback": "That question assumes something I don't agree with. Let's deal with that first."
       },
       {
-        "title": "Split the question",
-        "text": "Separate the loaded part from any legitimate part.",
-        "comeback": "There are two claims baked in there. I'll answer the fair one, but not the assumption."
+        "text": "Answer only the fair part.",
+        "comeback": "There are two claims in there. I'll answer the fair one, but not the assumption."
       },
       {
-        "title": "Flip it back",
-        "text": "Ask them to first establish the presupposition.",
-        "comeback": "Before I answer, can you show that the thing you're assuming is even true?"
+        "text": "Ask them to back up the assumption.",
+        "comeback": "Before I answer, can you show that the thing you're assuming is true?"
       }
     ],
     "avoidance": [
@@ -946,19 +930,16 @@
     ],
     "refutation": [
       {
-        "title": "Ask where the evidence points",
-        "text": "Insist the answer be found by evidence, not position.",
-        "comeback": "The middle isn't automatically right — where does the actual evidence land?"
+        "text": "Ask where the evidence points.",
+        "comeback": "The middle isn't automatically right. Where does the evidence actually land?"
       },
       {
-        "title": "Check if one side is just wrong",
-        "text": "Point out that sometimes there's no valid midpoint.",
-        "comeback": "If one side is simply mistaken, compromising with it just moves us toward the error."
+        "text": "Say when one side is just wrong.",
+        "comeback": "If one side is simply mistaken, meeting them halfway only makes us half wrong."
       },
       {
-        "title": "Expose manufactured extremes",
-        "text": "Note when an extreme was staked out to drag the centre.",
-        "comeback": "That extreme position looks designed to pull the 'middle' in its direction."
+        "text": "Watch for an extreme that's there to shift the middle.",
+        "comeback": "That starting position is so extreme that 'halfway' is still a long way over."
       }
     ],
     "avoidance": [
@@ -999,19 +980,16 @@
     ],
     "refutation": [
       {
-        "title": "Define the term",
-        "text": "Ask for a single, fixed meaning of the slippery word.",
-        "comeback": "Which meaning of that word are we using? Let's fix one and stick to it."
+        "text": "Pin the word down.",
+        "comeback": "Which meaning of that word are we using? Let's pick one and stick to it."
       },
       {
-        "title": "Expose the shift",
-        "text": "Show where the meaning changes mid-argument.",
-        "comeback": "The word means one thing in your premise and another in your conclusion."
+        "text": "Show where the meaning changes.",
+        "comeback": "The word means one thing at the start of your argument and something else at the end."
       },
       {
-        "title": "Re-run with one meaning",
-        "text": "Rebuild the argument holding the term constant.",
-        "comeback": "If we use the same definition throughout, the conclusion doesn't actually follow."
+        "text": "Run it again with one meaning.",
+        "comeback": "If the word means the same thing all the way through, your conclusion doesn't follow."
       }
     ],
     "avoidance": [
@@ -1052,19 +1030,16 @@
     ],
     "refutation": [
       {
-        "title": "Return the burden",
-        "text": "Point out the claimant owes the evidence.",
-        "comeback": "You made the claim, so the evidence is on you — not on me to disprove it."
+        "text": "Hand it back to whoever made the claim.",
+        "comeback": "You made the claim, so it's on you to back it up. It's not on me to disprove it."
       },
       {
-        "title": "Note unfalsifiability",
-        "text": "Flag claims that can't be disproven by design.",
-        "comeback": "If nothing could ever disprove it, 'you can't disprove it' means very little."
+        "text": "Ask what could ever disprove it.",
+        "comeback": "If nothing could disprove it, then 'you can't disprove it' doesn't tell us much."
       },
       {
-        "title": "Dismiss the unsupported",
-        "text": "State that no evidence means no reason to accept.",
-        "comeback": "With no evidence offered, there's nothing here to accept in the first place."
+        "text": "Decline to accept it without evidence.",
+        "comeback": "You haven't given me any evidence, so I've no reason to believe it yet."
       }
     ],
     "avoidance": [
@@ -1105,19 +1080,16 @@
     ],
     "refutation": [
       {
-        "title": "Insist unknown means unknown",
-        "text": "Refuse to convert ignorance into a conclusion.",
-        "comeback": "Not being disproven isn't the same as being true — this is still an open question."
+        "text": "Keep it as an open question.",
+        "comeback": "Not being disproven isn't the same as being true. We just don't know yet."
       },
       {
-        "title": "Ask for positive evidence",
-        "text": "Request support for the claim itself.",
-        "comeback": "What actual evidence is there for the claim, beyond the lack of evidence against it?"
+        "text": "Ask for evidence in favour.",
+        "comeback": "What evidence is there for it, apart from nobody having disproved it?"
       },
       {
-        "title": "Check if a real search happened",
-        "text": "Distinguish 'we looked and found nothing' from 'we never looked.'",
-        "comeback": "Has anyone actually investigated this, or do we just not know yet?"
+        "text": "Ask if anyone's looked.",
+        "comeback": "Has anyone actually investigated this, or has nobody checked?"
       }
     ],
     "avoidance": [
@@ -1158,19 +1130,16 @@
     ],
     "refutation": [
       {
-        "title": "Ask for the full dataset",
-        "text": "Request the misses as well as the hits.",
-        "comeback": "How many times did it fail? I need the full picture, not just the successes."
+        "text": "Ask for the misses too.",
+        "comeback": "How many times did it fail? I need to see those as well as the hits."
       },
       {
-        "title": "Ask about the base rate",
-        "text": "Probe how likely the pattern is by chance.",
-        "comeback": "Out of how many total attempts? A few hits in a huge sample isn't remarkable."
+        "text": "Ask how likely it was by chance.",
+        "comeback": "Out of how many attempts? A few hits in a huge number isn't surprising."
       },
       {
-        "title": "Check the timing",
-        "text": "Ask whether the pattern was predicted or found afterward.",
-        "comeback": "Was this predicted in advance, or did you spot the pattern after the fact?"
+        "text": "Ask when the pattern was spotted.",
+        "comeback": "Did anyone predict this in advance, or did you spot it afterwards?"
       }
     ],
     "avoidance": [
