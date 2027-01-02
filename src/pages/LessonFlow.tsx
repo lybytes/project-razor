@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef, Fragment, type ReactNode } from "react";
 import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { CourseLoading, CourseShell, Segments } from "@/components/razor/CourseShell";
+import { CourseLoading, CourseShell, Segments, TacticProgress } from "@/components/razor/CourseShell";
 import { useCourseProgress } from "@/contexts/CourseProgressContext";
 import { getLessonData, getLessonConcepts, getNextLessonId, getModuleIdFromLesson, getGauntletQuestions, modules, FIRST_LESSON_ID, LESSON_MINUTES_ESTIMATE, type DrillQuestion, type WarzonePost } from "@/data/courseData";
 import { ConceptExampleCard } from "@/components/ConceptExampleCard";
@@ -182,10 +182,14 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
     advanceStage(3);
   };
 
-  // Position within the current stage, for the segment bar.
+  const isLearnCard = lessonBegun && stage === 0 && !isTransitionCard;
+  const tactics = concepts.map((c, i) => ({ name: c.name, cards: learnCards.filter(card => card.conceptIndex === i).length }));
+  const cardInTactic = learnCards.slice(0, learnCardIndex + 1).filter(card => card.conceptIndex === currentConceptIndex).length;
+
+  // Position within Practice or In the Wild, for the segment bar. Learn has its
+  // own, grouped by tactic.
   const position =
     !lessonBegun ? null
-    : stage === 0 && !isTransitionCard ? { current: learnCardIndex, total: learnCards.length }
     : stage === 1 && drillIndex >= 0 ? { current: drillIndex, total: lesson.drillQuestions.length }
     : stage === 2 && warzoneIndex >= 0 ? { current: warzoneIndex, total: lesson.warzonePosts.length }
     : null;
@@ -209,6 +213,7 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
           </div>
 
           <div className="cs-main">
+            {isLearnCard && <TacticProgress tactics={tactics} current={learnCardIndex} />}
             {position && <Segments {...position} />}
 
             {/* LESSON INTRO */}
@@ -223,7 +228,7 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
                 <dl className="cs-coming">
                   {concepts.map(c => (
                     <div key={c.slug}>
-                      <dt>{c.name}</dt>
+                      <dt><span className="rz-tactic">{c.name}</span></dt>
                       <dd><InlineMarkdown text={c.oneLiner} /></dd>
                     </div>
                   ))}
@@ -248,15 +253,15 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
               <div className="cs-screen cs-in" key={`learn-${learnCardIndex}`}>
                 {currentCardKind === "hook" && (
                   <div className="cs-centre">
-                    <p className="cs-quote">&ldquo;{currentConcept.hook}&rdquo;</p>
-                    <p className="cs-lede">What&apos;s wrong with this argument?</p>
+                    <h2>What&apos;s wrong with this argument?</h2>
+                    <blockquote className="cs-quote">&ldquo;{currentConcept.hook}&rdquo;</blockquote>
                   </div>
                 )}
 
                 {currentCardKind === "name" && (
                   <div className="cs-centre">
                     <p className="cs-soft">{currentConcept.category}</p>
-                    <h2 className="cs-name">{currentConcept.name}</h2>
+                    <h2 className="cs-name"><span className="rz-tactic">{currentConcept.name}</span></h2>
                     {currentConcept.formalName && <p className="cs-small">Also known as {currentConcept.formalName}</p>}
                     <p className="cs-lede"><InlineMarkdown text={currentConcept.oneLiner} /></p>
                   </div>
@@ -286,6 +291,7 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
                         <ConceptExampleCard
                           key={i}
                           example={example}
+                          tactic={currentConcept.name}
                           index={i}
                           collapsible
                           open={openExample === i}
@@ -315,7 +321,7 @@ const LessonFlowInner = ({ lesson, navigate, hasSession, authLoading, progress, 
                     {learnCardIndex > 0 && (
                       <button type="button" className="rz-textlink" onClick={() => setLearnCardIndex(learnCardIndex - 1)}>Back</button>
                     )}
-                    <span className="cs-small">{currentConceptIndex + 1}/{concepts.length} concepts</span>
+                    <span className="cs-small">Card {cardInTactic} of {tactics[currentConceptIndex].cards}</span>
                   </div>
                   <button type="button" className="rz-btn" onClick={() => setLearnCardIndex(learnCardIndex + 1)}>Continue</button>
                 </div>
@@ -531,7 +537,7 @@ const SummaryView = ({ lesson, hasSession, drillScore, warzoneScore, judged, was
 
       <p className="cs-soft">Concepts learned:</p>
       <ul className="cs-list">
-        {lesson.concepts.map(c => <li key={c}>{c}</li>)}
+        {lesson.concepts.map(c => <li key={c}><span className="rz-tactic">{c}</span></li>)}
       </ul>
 
       {gauntletPending && (

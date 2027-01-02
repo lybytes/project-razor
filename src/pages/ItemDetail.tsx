@@ -68,7 +68,7 @@ const conceptSections = (item: Concept): Section[] => [
     heading: "See it in action",
     body: (
       <div className="pg-examples divide-y divide-border">
-        {item.examples.map((example, i) => <ConceptExampleCard key={i} example={example} index={i} />)}
+        {item.examples.map((example, i) => <ConceptExampleCard key={i} example={example} index={i} tactic={item.name} />)}
       </div>
     ),
   },

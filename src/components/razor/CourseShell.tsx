@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Check } from "lucide-react";
 import { SiteHeader } from "@/components/razor/SiteHeader";
 import "./course.css";
 
@@ -18,6 +19,39 @@ export const Segments = ({ current, total }: { current: number; total: number })
     ))}
   </div>
 );
+
+/** Learn's progress: one labelled group of segments per tactic, so it's clear
+    how many there are and which one you're on. */
+export const TacticProgress = ({ tactics, current }: {
+  tactics: { name: string; cards: number }[];
+  /** Index of the current card across all tactics. */
+  current: number;
+}) => {
+  let start = 0;
+  return (
+    <ol className="cs-tactics" aria-label="Tactics in this lesson">
+      {tactics.map(({ name, cards }, t) => {
+        const first = start;
+        start += cards;
+        const isDone = current >= first + cards;
+        const isNow = current >= first && !isDone;
+        return (
+          <li key={name} className={isDone ? "is-done" : isNow ? "is-now" : undefined} aria-current={isNow ? "step" : undefined}>
+            <span>
+              {t + 1}. {name}
+              {isDone && <Check role="img" aria-label="Done" />}
+            </span>
+            <div aria-hidden="true">
+              {Array.from({ length: cards }, (_, i) => (
+                <i key={i} className={first + i < current ? "is-done" : first + i === current ? "is-now" : undefined} />
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+};
 
 /** Shown while the login and saved progress load, before deciding what's locked. */
 export const CourseLoading = () => (
