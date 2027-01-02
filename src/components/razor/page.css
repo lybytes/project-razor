@@ -9,6 +9,10 @@
 .pg-lede { max-width: 34em; margin-top: 18px; color: var(--text-2); font-size: 19px; line-height: 1.5; }
 .pg-soft { color: var(--soft); }
 .pg-prose { display: grid; gap: 18px; max-width: 37em; color: var(--text-2); font-size: 18px; line-height: 1.6; }
+.pg-prose a { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.pg-prose a:hover { text-decoration-thickness: 2px; }
+.pg-uni-intro { margin-bottom: 112px; }
+.pg-uni-intro .pg-row { margin-top: 32px; }
 .pg-prose strong { color: #fff; font-weight: 600; }
 .pg-back { margin: -44px 0 20px; }
 

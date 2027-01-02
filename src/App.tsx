@@ -27,6 +27,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Account from "./pages/Account";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
+import Universities from "./pages/Universities";
 import removedSlugRedirects from "./data/removed-slug-redirects.json";
 import { browserTitle, getPageMeta, syncCanonicalLink } from "@/lib/pageMeta";
 
@@ -93,6 +94,7 @@ const App = () => (
               <Route path="/account" element={<Account />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
+              <Route path="/universities" element={<Universities />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

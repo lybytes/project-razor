@@ -77,6 +77,11 @@ const otherPages: PageMeta[] = [
     description: "A training platform for how to think clearly, when someone is trying to make you think badly.",
   },
   {
+    path: "/universities",
+    title: "For Universities",
+    description: "Run a small pilot of Project Razor alongside a critical thinking, argument or media literacy module.",
+  },
+  {
     path: "/privacy",
     title: "Privacy Policy",
     description: "How Project Razor collects and uses your personal data.",

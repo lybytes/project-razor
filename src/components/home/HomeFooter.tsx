@@ -17,6 +17,7 @@ export const HomeFooter = () => (
       <nav aria-labelledby="footer-razor">
         <h2 id="footer-razor">Razor</h2>
         <Link to="/about">About</Link>
+        <Link to="/universities">Universities</Link>
         <Link to="/privacy">Privacy</Link>
         <Link to="/terms">Terms</Link>
       </nav>
